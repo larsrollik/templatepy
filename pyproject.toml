@@ -7,7 +7,6 @@ name = "templatepy"
 dynamic = ["version"]
 description = "Copier template for modern Python packages"
 readme = "README.md"
-license = "BSD-3-Clause"
 requires-python = ">=3.12"
 authors = [
     {name = "Lars B. Rollik", email = "code@rollik.me"},
@@ -16,7 +15,6 @@ keywords = ["copier", "template", "packaging", "python"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: BSD License",
     "Programming Language :: Python :: 3",
     "Topic :: Software Development :: Code Generators",
 ]
