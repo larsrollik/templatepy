@@ -9,7 +9,7 @@ description = "Copier template for modern Python packages"
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [
-    {name = "Lars B. Rollik", email = "lars@rollik.me"},
+    {name = "Lars B. Rollik", email = "code@rollik.me"},
 ]
 keywords = ["copier", "template", "packaging", "python"]
 classifiers = [
