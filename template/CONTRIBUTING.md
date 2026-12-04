@@ -5,11 +5,10 @@ Contributions are welcome — bug fixes, features, and documentation improvement
 ## Getting started
 
 ```bash
-uv sync --extra dev
-uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
+make setup    # uv sync --extra dev, then pre-commit install
 ```
 
-The second command installs two hook types:
+`pre-commit install` installs two hook types (`default_install_hook_types`):
 - `pre-commit` — runs ruff, mypy, gitleaks on staged files
 - `commit-msg` — auto-fixes commit message formatting, then lints with gitlint and commitizen
 
