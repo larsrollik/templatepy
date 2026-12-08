@@ -131,6 +131,8 @@ jobs:
           grep -q "create-github-app-token" /tmp/test-output/.github/workflows/versioning.yml       && echo "ok: adaptive App bump in versioning"
           test -x /tmp/test-output/scripts/setup_repo.sh              && echo "ok: setup_repo.sh (executable)"
           test -x /tmp/test-output/scripts/setup_branch_protection.sh && echo "ok: setup_branch_protection.sh (executable)"
+          test -x /tmp/test-output/scripts/setup_forgejo_repo.sh      && echo "ok: setup_forgejo_repo.sh (executable)"
+          bash -n /tmp/test-output/scripts/setup_forgejo_repo.sh      && echo "ok: setup_forgejo_repo.sh (syntax)"
           test -f /tmp/test-output/docs/repository-setup.md          && echo "ok: repository-setup.md"
           test -f /tmp/test-output/.githooks/fix_commit_msg.py && echo "ok: fix_commit_msg.py"
           test -f /tmp/test-output/.gitlint                  && echo "ok: .gitlint"

@@ -184,4 +184,14 @@ grep -q 'license-url: https://forgejo.example.org/testuser/dummy-project/src/bra
 ! grep -q '^site_url:' "$HOST_OUT/mkdocs.yml" \
   || { echo "FAIL: GitHub Pages site_url generated for a non-GitHub host"; exit 1; }
 
+echo "==> Asserting ci_platform=forgejo ships the Forgejo setup script only..."
+test -x "$HOST_OUT/scripts/setup_forgejo_repo.sh" \
+  || { echo "FAIL: setup_forgejo_repo.sh missing or not executable"; exit 1; }
+bash -n "$HOST_OUT/scripts/setup_forgejo_repo.sh" \
+  || { echo "FAIL: setup_forgejo_repo.sh has a syntax error"; exit 1; }
+grep -q '^DEFAULT_HOST="forgejo.example.org"$' "$HOST_OUT/scripts/setup_forgejo_repo.sh" \
+  || { echo "FAIL: git_host not rendered as the Forgejo setup default host"; exit 1; }
+test ! -e "$HOST_OUT/scripts/setup_repo.sh" && test ! -e "$HOST_OUT/scripts/setup_branch_protection.sh" \
+  || { echo "FAIL: GitHub setup scripts generated for ci_platform=forgejo"; exit 1; }
+
 echo "==> SMOKE TEST PASSED"

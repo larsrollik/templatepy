@@ -1,21 +1,25 @@
 # Repository setup
 
-Getting a generated project onto GitHub with a protected `main` and automated
-releases. Run these **after** `copier copy`, in order. The guided script
-`scripts/setup_repo.sh` walks the same sequence; this page is the reference for
-the one manual step (installing the App).
+Getting a generated project onto its host with a protected `main` and automated
+releases. Run these **after** `copier copy`.
+[% if ci_platform in ['github','both'] %]
+## GitHub
+
+Run these in order. The guided script `scripts/setup_repo.sh` walks the same
+sequence; this section is the reference for the one manual step (installing the
+App).
 
 Protection is entirely optional — skip it and the repo works out of the box with
 `github-actions[bot]` pushing bumps to an unprotected `main`. The moment you add
 the App below, `versioning.yml` uses it automatically (no file change).
 
-## 1. Create the repo
+### 1. Create the repo
 
 ```sh
 gh repo create [[ github_username ]]/[[ github_repo ]] --public --source=. --remote=origin --push
 ```
 
-## 2. Install the release-bot App
+### 2. Install the release-bot App
 
 Protection blocks direct pushes to `main`, but `versioning.yml` still needs to
 push the auto-bump commit + tag. A **GitHub App** solves this: it is an
@@ -55,7 +59,7 @@ install it on every repo that needs it — do not create one App per repo.
    back to `github.token`. `CI_BOT_APP_ID` is still needed by
    `scripts/setup_branch_protection.sh` to name the App as the ruleset bypass actor.
 
-## 3. Install branch protection
+### 3. Install branch protection
 
 ```sh
 bash scripts/setup_branch_protection.sh
@@ -69,7 +73,7 @@ and bypass **repository admins** and **the App**. It resolves the App id from th
 For a solo repo you approve/merge via your admin bypass; with collaborators the
 review requirement is real. Tune with `--reviews N` / `--check <job-name>`.
 [% if enable_renovate and ci_platform in ['github','both'] %]
-## 4. Renovate
+### 4. Renovate
 
 `.github/workflows/renovate.yml` runs Renovate nightly (and on manual dispatch)
 against this repo only, with `renovate.json`, which extends
@@ -89,7 +93,7 @@ The App needs, on this repo: Contents, Pull requests, Issues (dependency
 dashboard) and Commit statuses (`minimumReleaseAge`) as read and write, plus
 Workflows read and write if the preset updates GitHub Actions versions.
 [% endif %]
-## How the pieces fit
+### How the pieces fit
 
 | Actor | Role |
 |-------|------|
@@ -100,3 +104,51 @@ Workflows read and write if the preset updates GitHub Actions versions.
 `versioning.yml` is adaptive: it uses the App when `CI_BOT_APP_ID` is set and
 falls back to `github.token` otherwise, so the same file serves both an
 unprotected fresh repo and a protected one — no re-generation needed.
+[% endif %]
+[%- if ci_platform in ['forgejo','both'] %]
+## Forgejo
+
+`scripts/setup_forgejo_repo.sh` sets the repository up through the Forgejo API,
+with the token the git credential helper holds for the host (`git credential
+fill`, the one `git push` uses; store it once with a push or `tea login add`).
+Every step is idempotent, so re-running it reapplies the settings.
+
+```sh
+bash scripts/setup_forgejo_repo.sh[% if git_host == 'github.com' %] --host <forgejo-host>[% endif %]
+```
+
+It:
+
+1. **Creates the repo private** under `[[ github_username ]]`: `POST /user/repos`
+   when that is the token's own account, `POST /orgs/[[ github_username ]]/repos`
+   when it is an organization. An existing repo is reused. Without an `origin`
+   remote it also commits, adds `origin` and pushes `main`.
+2. **Protects `main`** (`POST /repos/{owner}/{repo}/branch_protections`, or
+   `PATCH` on an existing rule):
+   - status check required: `CI / CI (pull_request)`, the context Forgejo
+     Actions reports for the aggregate `CI` job of `ci.yml` on pull requests;
+   - pushes allowed only for the release account (push whitelist). Forgejo has no
+     App model: `release.yml` commits the version bump through the contents API
+     with the `VERSION_PUSH_TOKEN` secret, so the account owning that token is
+     the one on the whitelist. The default is the account running the script;
+     change it with `--push-user`;
+   - applied to admins, so nobody pushes to `main` past the rule;
+   - no required approvals: a solo owner cannot approve their own PR.
+3. **Sets the merge settings** (`PATCH /repos/{owner}/{repo}`): squash merge only
+   (merge commits, rebase and rebase-merge off, default style squash), branch
+   deleted after merge, Actions enabled.
+4. **Prints the manual step**: the `VERSION_PUSH_TOKEN` secret.
+
+### The VERSION_PUSH_TOKEN secret
+
+Create an access token for the release account with repository read and write
+scope, then add it under the repo's *Settings, Actions, Secrets* as
+`VERSION_PUSH_TOKEN`. Without it `release.yml` fails on every push to `main`: the
+automatic Actions token cannot commit through the contents API.
+[% if enable_pypi_publishing %]
+PyPI publishing also needs the `UV_PUBLISH_TOKEN` secret (a project-scoped PyPI
+API token): PyPI trusted publishing does not accept Forgejo as an OIDC issuer.
+[% endif %]
+Options: `--host`, `--repo owner/name`, `--push-user`, `--check <context>`,
+`--skip-create` (protect and configure an existing repo only).
+[% endif -%]

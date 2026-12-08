@@ -132,8 +132,9 @@ my-project/
 │       ├── pr-review.yml        # optional — only if enable_llm_pr_review
 │       └── docs.yml             # optional — only if enable_docs_publishing
 ├── scripts/
-│   ├── setup_repo.sh            # guided: create repo → install App → protect main
-│   └── setup_branch_protection.sh  # install the main-protected ruleset
+│   ├── setup_repo.sh            # GitHub (ci_platform github/both): create repo → install App → protect main
+│   ├── setup_branch_protection.sh  # GitHub: install the main-protected ruleset
+│   └── setup_forgejo_repo.sh    # Forgejo (ci_platform forgejo/both): create private repo, protect main, squash only
 ├── docs/
 │   ├── index.md
 │   └── repository-setup.md      # App, permissions, secrets, protection
