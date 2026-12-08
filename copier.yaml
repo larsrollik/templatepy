@@ -156,3 +156,41 @@ enable_llm_pr_review:
   type: bool
   help: "Add the optional LLM PR-review workflow (Claude/Ollama, commented templates)? Off omits the workflow and its 'LLM review (not configured)' placeholder check."
   default: false
+
+# ---------------------------------------------------------------------------
+# Computed values (never asked, not stored in the answers file)
+# ---------------------------------------------------------------------------
+# Free-text answers as complete double-quoted strings, escaped for backslash and double
+# quote. The result is a valid YAML double-quoted scalar and a valid TOML basic string,
+# so a colon, a quote or a backslash in an answer cannot break mkdocs.yml, CITATION.cff
+# or pyproject.toml. Templates render these instead of wrapping the raw answer in quotes.
+
+project_name_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ project_name | replace('\\', '\\\\') | replace('"', '\\"') ]]"
+
+project_description_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ project_description | replace('\\', '\\\\') | replace('"', '\\"') ]]"
+
+author_name_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ author_name | replace('\\', '\\\\') | replace('"', '\\"') ]]"
+
+author_family_name_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ author_name.split()[-1] | replace('\\', '\\\\') | replace('"', '\\"') ]]"
+
+author_given_name_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ author_name.split()[0] | replace('\\', '\\\\') | replace('"', '\\"') ]]"

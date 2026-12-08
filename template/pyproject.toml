@@ -5,11 +5,11 @@ build-backend = "hatchling.build"
 [project]
 name = "[[ project_slug ]]"
 dynamic = ["version"]
-description = "[[ project_description ]]"
+description = [[ project_description_quoted ]]
 readme = { file = "README.md", content-type = "text/markdown" }
 [% if license_type != "none" %]license = { file = "LICENSE" }
 [% endif %]authors = [
-    { name = "[[ author_name ]]", email = "[[ author_email ]]" },
+    { name = [[ author_name_quoted ]], email = "[[ author_email ]]" },
 ]
 requires-python = ">=[[ python_requires ]]"
 dependencies = []

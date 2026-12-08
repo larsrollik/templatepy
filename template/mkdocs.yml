@@ -1,5 +1,5 @@
-site_name: [[ project_name ]]
-site_description: [[ project_description ]]
+site_name: [[ project_name_quoted ]]
+site_description: [[ project_description_quoted ]]
 site_url: https://[[ github_username ]].github.io/[[ github_repo ]]/
 repo_url: https://github.com/[[ github_username ]]/[[ github_repo ]]
 repo_name: [[ github_username ]]/[[ github_repo ]]

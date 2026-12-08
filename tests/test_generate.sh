@@ -13,6 +13,9 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$(mktemp -d)/generated}"
 SLUG="dummy_project"
+# A colon, double quotes, an apostrophe and a backslash: each one broke a generated
+# YAML or TOML file at some point when rendered without escaping.
+DESCRIPTION='Smoke test: parse "raw" data, it'"'"'s fast \ simple'
 
 echo "==> Repo:   $REPO_ROOT"
 echo "==> Output: $OUT"
@@ -30,7 +33,7 @@ echo "==> Generating project with copier (from working-tree copy)..."
 uvx copier copy --defaults --trust \
   --data project_name="Dummy Project" \
   --data project_slug="$SLUG" \
-  --data project_description="A dummy project for smoke testing" \
+  --data project_description="$DESCRIPTION" \
   --data author_name="Test Author" \
   --data author_email="test@example.com" \
   --data github_username="testuser" \
@@ -88,6 +91,30 @@ test -f "$OUT/.copier-answers.yml" \
 echo "==> Asserting generated ci.yml is valid YAML..."
 uv run --with pyyaml python -c "import yaml; yaml.safe_load(open('$OUT/.github/workflows/ci.yml'))" \
   || { echo "FAIL: generated ci.yml is not valid YAML"; exit 1; }
+
+echo "==> Asserting free-text answers survive YAML/TOML/CFF parsing unchanged..."
+uv run --with pyyaml python - "$OUT" "$DESCRIPTION" <<'PY' \
+  || { echo "FAIL: description not parsed back intact from mkdocs.yml / pyproject.toml"; exit 1; }
+import sys, tomllib, yaml
+out, desc = sys.argv[1], sys.argv[2]
+assert yaml.safe_load(open(f"{out}/mkdocs.yml"))["site_description"] == desc
+assert tomllib.load(open(f"{out}/pyproject.toml", "rb"))["project"]["description"] == desc
+yaml.safe_load(open(f"{out}/CITATION.cff"))
+PY
+
+echo "==> Asserting every generated file ends with exactly one newline..."
+# end-of-file-fixer rewrites a file with a missing or doubled final newline, which
+# makes the first `make check` of a fresh project fail. A template that ends with a
+# block tag needs `-%]` on it to drop the extra newline.
+bad=0
+while IFS= read -r -d '' f; do
+  [ -s "$f" ] || continue
+  if [ "$(tail -c 1 "$f" | od -An -c | tr -d ' ')" != '\n' ] \
+     || [ "$(tail -c 2 "$f" | od -An -c | tr -d ' ')" = '\n\n' ]; then
+    echo "  bad final newline: ${f#"$OUT"/}"; bad=1
+  fi
+done < <(find "$OUT" -type f -not -path '*/.git/*' -not -path '*/.venv/*' -not -name '*.pyc' -print0)
+[ "$bad" = 0 ] || { echo "FAIL: generated files with a missing or extra final newline (above)"; exit 1; }
 
 echo "==> Asserting all generated workflows are valid YAML..."
 for wf in "$OUT"/.github/workflows/*.yml; do
