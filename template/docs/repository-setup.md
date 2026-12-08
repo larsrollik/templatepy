@@ -9,7 +9,7 @@ Run these in order. The guided script `scripts/setup_repo.sh` walks the same
 sequence; this section is the reference for the one manual step (installing the
 App).
 
-Protection is entirely optional — skip it and the repo works out of the box with
+Protection is entirely optional: skip it and the repo works out of the box with
 `github-actions[bot]` pushing bumps to an unprotected `main`. The moment you add
 the App below, `versioning.yml` uses it automatically (no file change).
 
@@ -27,7 +27,7 @@ identifiable actor the ruleset can add as a bypass, and (unlike
 `github-actions[bot]`) its tag push triggers `release.yml`.
 
 Use **one App per account/org**, owned by the same account/org as the repo, and
-install it on every repo that needs it — do not create one App per repo.
+install it on every repo that needs it: do not create one App per repo.
 
 1. **Create the App** (once per account/org):
    `https://github.com/settings/apps/new` (personal) or the org's
@@ -35,11 +35,11 @@ install it on every repo that needs it — do not create one App per repo.
    - Homepage URL: any (e.g. the repo URL).
    - Uncheck **Webhook → Active**.
    - **Repository permissions:**
-     - **Contents: Read and write** — push the bump commit/tag.
-     - **Administration: Read and write** — only if you want the App to also be
+     - **Contents: Read and write**: push the bump commit/tag.
+     - **Administration: Read and write**: only if you want the App to also be
        able to manage rulesets; not required just to bypass one.
      - **Metadata: Read-only** (mandatory, auto-selected).
-     - **Contents: Read-only on dependency repos** — only if `private_repo_deps`.
+     - **Contents: Read-only on dependency repos**: only if `private_repo_deps`.
    - Create, then **Generate a private key** (downloads a `.pem`).
    - Note the **App ID** and the **Client ID** (both shown on the App's page).
 
@@ -103,7 +103,7 @@ Workflows read and write if the preset updates GitHub Actions versions.
 
 `versioning.yml` is adaptive: it uses the App when `CI_BOT_APP_ID` is set and
 falls back to `github.token` otherwise, so the same file serves both an
-unprotected fresh repo and a protected one — no re-generation needed.
+unprotected fresh repo and a protected one: no re-generation needed.
 [% endif %]
 [%- if ci_platform in ['forgejo','both'] %]
 ## Forgejo

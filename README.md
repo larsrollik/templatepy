@@ -22,7 +22,7 @@ Copier template for modern Python packages.
 
 ```sh
 uv tool install copier
-copier copy gh:larsrollik/templatepy my-new-project
+copier copy https://git.20172024.xyz/larsrollik/templatepy.git my-new-project
 cd my-new-project
 git init && git add -A && git commit -m "chore: initial commit from templatepy"
 uv sync --extra dev
@@ -56,11 +56,11 @@ feature branch  →  PR  →  CI gate (lint + test) must pass
 
 Only if you answered `enable_pypi_publishing: true` (otherwise `release.yml`
 makes the GitHub/Forgejo release but skips the publish step). Uses OIDC trusted
-publishing — no API token stored in GitHub secrets.
+publishing: no API token stored in GitHub secrets.
 
 1. pypi.org → project → Settings → Publishing → Add trusted publisher
 2. Owner: `<github-user>`, Repository: `<repo>`, Workflow: `release.yml`
-3. Done — the workflow handles authentication automatically.
+3. Done: the workflow handles authentication automatically.
 
 ## Branch protection (optional)
 
@@ -82,8 +82,8 @@ applied to admins, no required approvals) and sets squash-only merges. The
 `VERSION_PUSH_TOKEN` secret itself is set by hand; the script prints the step.
 
 `versioning.yml` is **adaptive**: with the App configured (`CI_BOT_CLIENT_ID`
-variable + `CI_BOT_PRIVATE_KEY` secret; `CI_BOT_APP_ID` names the App as the ruleset bypass actor) it pushes the bump as that App — a
-ruleset bypass actor — so protection and auto-release coexist; without it, it
+variable + `CI_BOT_PRIVATE_KEY` secret; `CI_BOT_APP_ID` names the App as the ruleset bypass actor) it pushes the bump as that App (a
+ruleset bypass actor), so protection and auto-release coexist; without it, it
 falls back to `github-actions[bot]` on an unprotected `main`. The generated
 `docs/repository-setup.md` covers the App, its permissions, and the secrets.
 
@@ -101,9 +101,9 @@ Deploy to GitHub Pages on push to main via `docs.yml` is added only when
 
 Three publish/automation extras are off by default; enable per project:
 
-- `enable_pypi_publishing` — PyPI publish step in `release.yml` (+ OIDC `id-token`).
-- `enable_docs_publishing` — the GitHub Pages / Forgejo `docs.yml` deploy workflow.
-- `enable_llm_pr_review` — the optional LLM PR-review workflow (`pr-review.yml`).
+- `enable_pypi_publishing`: PyPI publish step in `release.yml` (+ OIDC `id-token`).
+- `enable_docs_publishing`: the GitHub Pages / Forgejo `docs.yml` deploy workflow.
+- `enable_llm_pr_review`: the optional LLM PR-review workflow (`pr-review.yml`).
 
 When off, the corresponding workflow file is not generated at all (no
 "not configured" placeholder checks).

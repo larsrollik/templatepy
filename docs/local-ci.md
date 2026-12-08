@@ -40,9 +40,9 @@ act push -j lint
 
 On first run, `act` asks which Docker image size to use:
 
-- **Micro** — minimal, fast to download, may lack some tools
-- **Medium** — recommended for most workflows
-- **Large** — full GitHub Actions environment, ~20 GB
+- **Micro**: minimal, fast to download, may lack some tools
+- **Medium**: recommended for most workflows
+- **Large**: full GitHub Actions environment, ~20 GB
 
 For this template's workflows, **Medium** is sufficient.
 
@@ -50,5 +50,5 @@ For this template's workflows, **Medium** is sufficient.
 
 - `act` doesn't support all GitHub Actions features (e.g. `workflow_run`, some contexts)
 - Some actions that call back to GitHub APIs may behave differently
-- `gitleaks` uses the `golang` language in its pre-commit hook and requires Go to be installed locally — see [Pre-commit hooks](pre-commit.md)
+- `gitleaks` uses the `golang` language in its pre-commit hook and requires Go to be installed locally: see [Pre-commit hooks](pre-commit.md)
 - OIDC trusted publishing (`uv publish --trusted-publishing auto`) does not work locally; skip the publish step when testing `release.yml` with act

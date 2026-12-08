@@ -99,7 +99,7 @@ jobs:
       - name: Run tests
         run: uv run pytest
 
-  # Aggregate gate — add as required status check in branch protection
+  # Aggregate gate: add as required status check in branch protection
   ci:
     name: CI
     runs-on: ubuntu-latest

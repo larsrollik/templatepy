@@ -9,7 +9,7 @@ This template ships a `.pre-commit-config.yaml` with the following hooks:
 | `ruff-format` | Formatting |
 | `mypy` | Static type checking |
 | `commitizen` | Conventional Commits enforcement on commit messages |
-| `gitleaks` | Secret scanning — blocks commits containing API keys, tokens, passwords |
+| `gitleaks` | Secret scanning: blocks commits containing API keys, tokens, passwords |
 
 ## Setup
 
@@ -23,11 +23,11 @@ Run all hooks manually against every file:
 uv run pre-commit run --all-files
 ```
 
-## Gitleaks — handling false positives
+## Gitleaks: handling false positives
 
 [Gitleaks](https://github.com/gitleaks/gitleaks) scans staged content against a large ruleset of known secret patterns. Occasionally it flags test fixtures, example keys, or other non-sensitive strings.
 
-### Option 1 — inline allowlist (single occurrence)
+### Option 1: inline allowlist (single occurrence)
 
 Add a `gitleaks:allow` comment on the offending line:
 
@@ -35,7 +35,7 @@ Add a `gitleaks:allow` comment on the offending line:
 EXAMPLE_API_KEY = "AKIAIOSFODNN7EXAMPLE"  # gitleaks:allow
 ```
 
-### Option 2 — allowlist in `.gitleaks.toml` (recurring pattern)
+### Option 2: allowlist in `.gitleaks.toml` (recurring pattern)
 
 The template includes a `.gitleaks.toml` at the repo root. Uncomment and extend the relevant section:
 
@@ -56,15 +56,15 @@ regexes = [
 
 See the [gitleaks allowlist docs](https://github.com/gitleaks/gitleaks#allowlisting) for the full set of options (per-rule allowlists, commit SHAs, etc.).
 
-### Option 3 — skip for one commit (last resort)
+### Option 3: skip for one commit (last resort)
 
 ```sh
 SKIP=gitleaks git commit -m "chore: ..."
 ```
 
-Use this sparingly — it bypasses the check entirely for that commit.
+Use this sparingly: it bypasses the check entirely for that commit.
 
-## Gitleaks — Go requirement
+## Gitleaks: Go requirement
 
 Gitleaks uses `language: golang` in its pre-commit hook definition. pre-commit will download and compile it automatically, but **Go must be installed on the machine**.
 

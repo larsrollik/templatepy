@@ -1,7 +1,7 @@
 # Branch protection
 
 Protect `main` so changes go through a reviewed PR and a green CI gate, while the
-auto-bump workflow can still push the version tag. Protection is optional — a
+auto-bump workflow can still push the version tag. Protection is optional: a
 fresh project works unprotected out of the box.
 
 ## Automated setup (recommended)
@@ -26,8 +26,8 @@ account whose token is the `VERSION_PUSH_TOKEN` secret, applied to admins, no
 required approvals) and sets squash-only merges with branch deletion. Forgejo has
 no App model, so the whitelisted account replaces the bypass App.
 
-The full setup — including the App, the exact permissions it needs, and the
-`CI_BOT_APP_ID` / `CI_BOT_PRIVATE_KEY` credentials — is documented in the
+The full setup, including the App, the exact permissions it needs, and the
+`CI_BOT_APP_ID` / `CI_BOT_PRIVATE_KEY` credentials, is documented in the
 generated project's own `docs/repository-setup.md`.
 
 ## Why an App (not `github-actions[bot]`)
@@ -37,7 +37,7 @@ GitHub App is an identifiable actor the ruleset can add to its bypass list, and
 (unlike `github-actions[bot]`) an App-pushed tag triggers `release.yml`.
 `versioning.yml` is adaptive: it uses the App when `CI_BOT_APP_ID` is set, else
 falls back to `github-actions[bot]` on an unprotected repo. So the same repo
-works before and after you protect it — no file changes.
+works before and after you protect it: no file changes.
 
 ## Required status check name
 

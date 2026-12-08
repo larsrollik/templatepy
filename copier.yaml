@@ -1,5 +1,5 @@
-# templatepy — copier template configuration
-# Usage: copier copy gh:larsrollik/templatepy my-new-project
+# templatepy: copier template configuration
+# Usage: copier copy https://git.20172024.xyz/larsrollik/templatepy.git my-new-project
 # Update: copier update (inside an existing generated project)
 
 _subdirectory: template
@@ -34,7 +34,7 @@ project_name:
 
 project_slug:
   type: str
-  help: "Python package name — lowercase, underscores (e.g. 'my_awesome_project')"
+  help: "Python package name: lowercase, underscores (e.g. 'my_awesome_project')"
   default: "[[ project_name | lower | replace(' ', '_') | replace('-', '_') ]]"
 
 project_description:
@@ -83,7 +83,7 @@ year:
 
 license_type:
   type: str
-  help: "Licence for the generated project. noncommercial = BSD-3-Clause-NonCommercial (BSD-3 terms plus a non-commercial clause; research/academic/education only, commercial use needs a separate agreement). bsd3 = BSD-3-Clause (hardware wrappers and utilities — allows commercial use). none = no licence while the choice is undecided (private repos only): no LICENSE file and no licence metadata, so all rights are reserved."
+  help: "Licence for the generated project. noncommercial = BSD-3-Clause-NonCommercial (BSD-3 terms plus a non-commercial clause; research/academic/education only, commercial use needs a separate agreement). bsd3 = BSD-3-Clause (hardware wrappers and utilities: allows commercial use). none = no licence while the choice is undecided (private repos only): no LICENSE file and no licence metadata, so all rights are reserved."
   choices:
     "BSD-3 + non-commercial clause (default)": noncommercial
     "BSD-3-Clause (hardware wrappers / utilities)": bsd3

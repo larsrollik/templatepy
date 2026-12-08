@@ -29,7 +29,7 @@ uvx copier ...
 ## Create a new project
 
 ```sh
-copier copy gh:larsrollik/templatepy my-new-project
+copier copy https://git.20172024.xyz/larsrollik/templatepy.git my-new-project
 cd my-new-project
 git init && git add -A && git commit -m "chore: initial commit from templatepy"
 uv sync --extra dev
@@ -105,7 +105,7 @@ uv run pytest                      # run tests
 uv run pre-commit run --all-files  # run all lint checks manually
 ```
 
-Version bumping and releasing are handled automatically on every merge to `main`: `versioning.yml` runs `cz bump`, pushes the tag (as the release-bot App when configured, else `github-actions[bot]`), and `release.yml` builds the GitHub release — and publishes to PyPI if `enable_pypi_publishing`. Manual override:
+Version bumping and releasing are handled automatically on every merge to `main`: `versioning.yml` runs `cz bump`, pushes the tag (as the release-bot App when configured, else `github-actions[bot]`), and `release.yml` builds the GitHub release: and publishes to PyPI if `enable_pypi_publishing`. Manual override:
 
 ```sh
 cz bump && git push --follow-tags
@@ -129,8 +129,8 @@ my-project/
 │       ├── versioning.yml       # on merge to main: cz bump + tag (App bot or GITHUB_TOKEN)
 │       ├── release.yml          # on tag/dispatch: build → GitHub release (+ PyPI if enabled)
 │       ├── renovate.yml         # nightly Renovate as the CI App (if enable_renovate)
-│       ├── pr-review.yml        # optional — only if enable_llm_pr_review
-│       └── docs.yml             # optional — only if enable_docs_publishing
+│       ├── pr-review.yml        # optional: only if enable_llm_pr_review
+│       └── docs.yml             # optional: only if enable_docs_publishing
 ├── scripts/
 │   ├── setup_repo.sh            # GitHub (ci_platform github/both): create repo → install App → protect main
 │   ├── setup_branch_protection.sh  # GitHub: install the main-protected ruleset

@@ -54,7 +54,7 @@ jobs:
           import yaml, pathlib, sys
           errors = []
           for p in pathlib.Path('template').rglob('*.yml'):
-              # Skip files with Jinja2 template syntax — not valid raw YAML
+              # Skip files with Jinja2 template syntax: not valid raw YAML
               text = p.read_text()
               if '[[' in text or '{%' in text:
                   continue

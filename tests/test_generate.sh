@@ -64,7 +64,7 @@ if grep -RInE '\[\[|\[%' "$OUT" \
 fi
 
 # Also catch STANDARD Jinja {{ }}/{% %} leaks. These arise when a copier.yaml
-# `default:` is written with {{ }} instead of [[ ]] — under this template's
+# `default:` is written with {{ }} instead of [[ ]]: under this template's
 # _envops it passes through literally (e.g. a literal "{{ project_slug | ... }}"
 # in URLs, or "{{ '%Y' | strftime }}" in LICENSE). github_repo and year are
 # deliberately NOT passed above so their defaults are exercised here.
@@ -74,7 +74,7 @@ if grep -RInE '\{\{|\{%' "$OUT" \
       --exclude-dir=.git \
       | grep -v '\${{' \
       | grep -vE '/(\.github|\.forgejo)/workflows/' ; then
-  echo "FAIL: found unrendered {{ }} tokens (above) — likely a {{ }} default in copier.yaml"
+  echo "FAIL: found unrendered {{ }} tokens (above); likely a {{ }} default in copier.yaml"
   exit 1
 fi
 
@@ -84,10 +84,10 @@ grep -q "github.com/testuser/dummy-project" "$OUT/pyproject.toml" \
 
 echo "==> Asserting .copier-answers.yml was written (needed for 'copier update')..."
 test -f "$OUT/.copier-answers.yml" \
-  || { echo "FAIL: .copier-answers.yml missing — template needs 'template/[[ _copier_conf.answers_file ]]'"; exit 1; }
+  || { echo "FAIL: .copier-answers.yml missing: template needs 'template/[[ _copier_conf.answers_file ]]'"; exit 1; }
 
 # Use `uv run --with pyyaml` so the check works on runners without a system
-# pyyaml (e.g. act's container image) — bare `python` lacks it there.
+# pyyaml (e.g. act's container image): bare `python` lacks it there.
 echo "==> Asserting generated ci.yml is valid YAML..."
 uv run --with pyyaml python -c "import yaml; yaml.safe_load(open('$OUT/.github/workflows/ci.yml'))" \
   || { echo "FAIL: generated ci.yml is not valid YAML"; exit 1; }
