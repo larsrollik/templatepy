@@ -3,13 +3,13 @@ message: "If you use this software, please cite it as below."
 type: software
 title: [[ project_name_quoted ]]
 version: "1.0.0"
-repository-code: https://github.com/[[ github_username ]]/[[ github_repo ]]
-url: https://github.com/[[ github_username ]]/[[ github_repo ]]
+repository-code: [[ repo_url ]]
+url: [[ repo_url ]]
 [% if license_type == "bsd3" -%]
 license: BSD-3-Clause
 [%- elif license_type == "noncommercial" -%]
 # BSD-3-Clause-NonCommercial has no SPDX id, so CFF points at the licence file instead.
-license-url: https://github.com/[[ github_username ]]/[[ github_repo ]]/blob/main/LICENSE
+license-url: [[ repo_url ]]/[[ repo_file_path ]]/LICENSE
 [%- endif %]
 authors:
   - family-names: [[ author_family_name_quoted ]]

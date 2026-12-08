@@ -45,8 +45,9 @@ uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
 | `project_description` | free text | One line; quote if it contains `:` |
 | `author_name` | free text | |
 | `author_email` | free text | |
-| `github_username` | free text | GitHub org or personal account |
-| `github_repo` | free text | Repository name on GitHub |
+| `git_host` | free text, default `github.com` | Host of the repository, without scheme. Every repository URL (README, docs, `pyproject.toml`, `CITATION.cff`, `mkdocs.yml`) is built from it. The default stays `github.com` for every `ci_platform`, because a Forgejo instance cannot be guessed: set it for a repo on Forgejo. Any other host gets Forgejo/Gitea file paths (`/src/branch/main/...`, `_edit/main/...`), and the GitHub Pages `site_url` and documentation URL are left out (the documentation URL points at `docs/` in the repo). |
+| `github_username` | free text | Repository owner on `git_host` (user or organization); the name predates `git_host` |
+| `github_repo` | free text | Repository name on `git_host` |
 | `year` | free text | Copyright year |
 | `python_requires` | `3.10`-`3.14`, default `3.13` | Minimum supported Python version; controls `requires-python` and test matrix |
 | `license_type` | `noncommercial` / `bsd3` | `noncommercial` for MSW-core packages; `bsd3` for standalone hardware drivers |

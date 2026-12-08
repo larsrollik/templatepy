@@ -51,13 +51,18 @@ author_email:
   help: "Your email address"
   default: "code@rollik.me"
 
+git_host:
+  type: str
+  help: "Host the repository lives on, without scheme (github.com, or a Forgejo instance such as codeberg.org). Sets every repository URL in the project. The default stays github.com for every ci_platform: a Forgejo instance cannot be guessed, so set it when the repo is on Forgejo. Any host other than github.com gets Forgejo/Gitea file paths (/src/branch/main/...) and no GitHub Pages docs URL."
+  default: github.com
+
 github_username:
   type: str
-  help: "GitHub username or organization"
+  help: "Repository owner on git_host: user or organization (the name is kept for answer-file compatibility)"
 
 github_repo:
   type: str
-  help: "GitHub repository name"
+  help: "Repository name on git_host"
   default: "[[ project_slug | replace('_', '-') ]]"
 
 python_requires:
@@ -188,6 +193,17 @@ author_family_name_quoted:
   when: false
   default: >-
     "[[ author_name.split()[-1] | replace('\\', '\\\\') | replace('"', '\\"') ]]"
+
+repo_url:
+  type: str
+  when: false
+  default: "https://[[ git_host ]]/[[ github_username ]]/[[ github_repo ]]"
+
+# Path from repo_url to a file on main: GitHub's layout, or Forgejo/Gitea's.
+repo_file_path:
+  type: str
+  when: false
+  default: "[% if git_host == 'github.com' %]blob/main[% else %]src/branch/main[% endif %]"
 
 author_given_name_quoted:
   type: str

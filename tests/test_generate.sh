@@ -162,4 +162,26 @@ fi
 uv run --with pyyaml python -c "import yaml; yaml.safe_load(open('$NONE_OUT/CITATION.cff'))" \
   || { echo "FAIL: CITATION.cff is not valid YAML for license_type=none"; exit 1; }
 
+echo "==> Asserting git_host sets every repository URL..."
+HOST_OUT="$(dirname "$SRC")/generated-host"
+uvx copier copy --defaults --trust \
+  --data project_name="Dummy Project" \
+  --data project_slug="$SLUG" \
+  --data project_description="A dummy project for smoke testing" \
+  --data author_name="Test Author" \
+  --data author_email="test@example.com" \
+  --data git_host="forgejo.example.org" \
+  --data github_username="testuser" \
+  --data ci_platform="forgejo" \
+  "$SRC" "$HOST_OUT" >/dev/null
+if grep -RnE 'github\.(com|io)/?testuser|testuser\.github\.io' "$HOST_OUT" --exclude-dir=.git; then
+  echo "FAIL: GitHub repository URLs generated with git_host set (above)"; exit 1
+fi
+grep -q 'Homepage = "https://forgejo.example.org/testuser/dummy-project"' "$HOST_OUT/pyproject.toml" \
+  || { echo "FAIL: git_host not rendered into pyproject.toml URLs"; exit 1; }
+grep -q 'license-url: https://forgejo.example.org/testuser/dummy-project/src/branch/main/LICENSE' "$HOST_OUT/CITATION.cff" \
+  || { echo "FAIL: CITATION.cff licence URL not in Forgejo form"; exit 1; }
+! grep -q '^site_url:' "$HOST_OUT/mkdocs.yml" \
+  || { echo "FAIL: GitHub Pages site_url generated for a non-GitHub host"; exit 1; }
+
 echo "==> SMOKE TEST PASSED"
