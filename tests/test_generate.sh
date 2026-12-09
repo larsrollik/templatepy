@@ -193,5 +193,9 @@ grep -q '^DEFAULT_HOST="forgejo.example.org"$' "$HOST_OUT/scripts/setup_forgejo_
   || { echo "FAIL: git_host not rendered as the Forgejo setup default host"; exit 1; }
 test ! -e "$HOST_OUT/scripts/setup_repo.sh" && test ! -e "$HOST_OUT/scripts/setup_branch_protection.sh" \
   || { echo "FAIL: GitHub setup scripts generated for ci_platform=forgejo"; exit 1; }
+grep -q '^DEFAULT_PUSH_USER=""$' "$HOST_OUT/scripts/setup_forgejo_repo.sh" \
+  || { echo "FAIL: empty version_push_user not rendered as the push user default"; exit 1; }
+grep -q '^version_push_user: '"''"'$' "$HOST_OUT/.copier-answers.yml" \
+  || { echo "FAIL: version_push_user not stored in .copier-answers.yml"; exit 1; }
 
 echo "==> SMOKE TEST PASSED"

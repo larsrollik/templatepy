@@ -76,10 +76,12 @@ bash scripts/setup_branch_protection.sh
 
 With `ci_platform` forgejo or both, `scripts/setup_forgejo_repo.sh` does the same
 on Forgejo through its API, with the token from the git credential helper: it
-creates the repo private, protects `main` (required `CI / CI (pull_request)`
-check, pushes only by the account whose token is the `VERSION_PUSH_TOKEN` secret,
-applied to admins, no required approvals) and sets squash-only merges. The
-`VERSION_PUSH_TOKEN` secret itself is set by hand; the script prints the step.
+creates the repo private, adds the release account (`version_push_user`, a
+restricted machine user) as a write collaborator, protects `main` (required
+`CI / CI (pull_request)` check, pushes only by that account, applied to admins,
+no required approvals) and sets squash-only merges. The `VERSION_PUSH_TOKEN`
+secret, a `write:repository` token of the release account, is set by hand on the
+repo or once at user or organization level; the script prints the step.
 
 `versioning.yml` is **adaptive**: with the App configured (`CI_BOT_CLIENT_ID`
 variable + `CI_BOT_PRIVATE_KEY` secret; `CI_BOT_APP_ID` names the App as the ruleset bypass actor) it pushes the bump as that App (a
