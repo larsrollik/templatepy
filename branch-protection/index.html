@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -624,7 +624,7 @@
 
 <h1 id="branch-protection">Branch protection<a class="headerlink" href="#branch-protection" title="Permanent link">&para;</a></h1>
 <p>Protect <code>main</code> so changes go through a reviewed PR and a green CI gate, while the
-auto-bump workflow can still push the version tag. Protection is optional — a
+auto-bump workflow can still push the version tag. Protection is optional: a
 fresh project works unprotected out of the box.</p>
 <h2 id="automated-setup-recommended">Automated setup (recommended)<a class="headerlink" href="#automated-setup-recommended" title="Permanent link">&para;</a></h2>
 <p>Generated projects ship scripts for this. From the project root:</p>
@@ -636,8 +636,22 @@ fresh project works unprotected out of the box.</p>
 API: require a PR + approving review + the <code>CI</code> status check on the default
 branch, block force-pushes and deletion, and bypass <strong>repository admins</strong> and the
 <strong>release-bot App</strong>. It is idempotent; tune with <code>--reviews N</code> / <code>--check &lt;job&gt;</code>.</p>
-<p>The full setup — including the App, the exact permissions it needs, and the
-<code>CI_BOT_APP_ID</code> / <code>CI_BOT_PRIVATE_KEY</code> credentials — is documented in the
+<p>With <code>ci_platform</code> forgejo or both, <code>bash scripts/setup_forgejo_repo.sh</code> is the
+Forgejo equivalent: it creates the repo private, adds the release account as a
+collaborator with write permission, protects <code>main</code> through the Forgejo API
+(required <code>CI / CI (pull_request)</code> check, push whitelist holding only the release
+account, applied to admins, no required approvals) and sets squash-only merges
+with branch deletion. Forgejo has no App model, so the whitelisted account
+replaces the bypass App.</p>
+<p>The release account is a dedicated, restricted machine user named by the
+<code>version_push_user</code> answer (empty: the account running the script). Its token,
+with the scope <code>write:repository</code> only, is the <code>VERSION_PUSH_TOKEN</code> secret, set
+on the repo or once as a user or organization level Actions secret on the owning
+account. Being the only whitelisted account, it is the only one that pushes to
+<code>main</code>; people, admins included, go through pull requests. The script checks the
+account exists and stops with a message if it does not.</p>
+<p>The full setup, including the App, the exact permissions it needs, and the
+<code>CI_BOT_APP_ID</code> / <code>CI_BOT_PRIVATE_KEY</code> credentials, is documented in the
 generated project's own <code>docs/repository-setup.md</code>.</p>
 <h2 id="why-an-app-not-github-actionsbot">Why an App (not <code>github-actions[bot]</code>)<a class="headerlink" href="#why-an-app-not-github-actionsbot" title="Permanent link">&para;</a></h2>
 <p>A protected <code>main</code> blocks direct pushes, including <code>versioning.yml</code>'s bump. A
@@ -645,7 +659,7 @@ GitHub App is an identifiable actor the ruleset can add to its bypass list, and
 (unlike <code>github-actions[bot]</code>) an App-pushed tag triggers <code>release.yml</code>.
 <code>versioning.yml</code> is adaptive: it uses the App when <code>CI_BOT_APP_ID</code> is set, else
 falls back to <code>github-actions[bot]</code> on an unprotected repo. So the same repo
-works before and after you protect it — no file changes.</p>
+works before and after you protect it: no file changes.</p>
 <h2 id="required-status-check-name">Required status check name<a class="headerlink" href="#required-status-check-name" title="Permanent link">&para;</a></h2>
 <p>The aggregate job in <code>ci.yml</code> is named <code>CI</code>; that is the context the ruleset
 requires. It passes only when <code>lint</code> and <code>test</code> both succeed (gitleaks runs

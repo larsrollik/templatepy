@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -648,7 +648,7 @@
 <p>Applies only when the project was generated with <code>enable_pypi_publishing: true</code>
 (otherwise <code>release.yml</code> still makes the GitHub release but omits the publish
 step). When enabled, <code>release.yml</code> publishes to PyPI automatically on a <code>v*</code> tag.
-Authentication uses <strong>OIDC trusted publishing</strong> — no API token stored in GitHub
+Authentication uses <strong>OIDC trusted publishing</strong>: no API token stored in GitHub
 secrets.</p>
 <h2 id="one-time-setup-on-pypi">One-time setup on PyPI<a class="headerlink" href="#one-time-setup-on-pypi" title="Permanent link">&para;</a></h2>
 <ol>
@@ -662,7 +662,7 @@ secrets.</p>
 <li>Environment name: <em>(leave blank)</em></li>
 <li>Click <strong>Add</strong></li>
 </ol>
-<p>That's it. The workflow handles authentication automatically — no token, no secret.</p>
+<p>That's it. The workflow handles authentication automatically: no token, no secret.</p>
 <h2 id="trigger-a-release">Trigger a release<a class="headerlink" href="#trigger-a-release" title="Permanent link">&para;</a></h2>
 <p>Releases are triggered automatically on every merge to <code>main</code> (<code>versioning.yml</code> bumps + tags, then dispatches <code>release.yml</code>). To trigger manually:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cz<span class="w"> </span>bump

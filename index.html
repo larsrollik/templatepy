@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -838,7 +838,7 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uvx<span class="w"> </span>copier<span class="w"> </span>...
 </code></pre></div>
 <h2 id="create-a-new-project">Create a new project<a class="headerlink" href="#create-a-new-project" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>copier<span class="w"> </span>copy<span class="w"> </span>gh:larsrollik/templatepy<span class="w"> </span>my-new-project
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>copier<span class="w"> </span>copy<span class="w"> </span>https://git.20172024.xyz/larsrollik/templatepy.git<span class="w"> </span>my-new-project
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>my-new-project
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>git<span class="w"> </span>init<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>add<span class="w"> </span>-A<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"chore: initial commit from templatepy"</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>dev
@@ -880,14 +880,19 @@
 <td></td>
 </tr>
 <tr>
+<td><code>git_host</code></td>
+<td>free text, default <code>github.com</code></td>
+<td>Host of the repository, without scheme. Every repository URL (README, docs, <code>pyproject.toml</code>, <code>CITATION.cff</code>, <code>mkdocs.yml</code>) is built from it. The default stays <code>github.com</code> for every <code>ci_platform</code>, because a Forgejo instance cannot be guessed: set it for a repo on Forgejo. Any other host gets Forgejo/Gitea file paths (<code>/src/branch/main/...</code>, <code>_edit/main/...</code>), and the GitHub Pages <code>site_url</code> and documentation URL are left out (the documentation URL points at <code>docs/</code> in the repo).</td>
+</tr>
+<tr>
 <td><code>github_username</code></td>
 <td>free text</td>
-<td>GitHub org or personal account</td>
+<td>Repository owner on <code>git_host</code> (user or organization); the name predates <code>git_host</code></td>
 </tr>
 <tr>
 <td><code>github_repo</code></td>
 <td>free text</td>
-<td>Repository name on GitHub</td>
+<td>Repository name on <code>git_host</code></td>
 </tr>
 <tr>
 <td><code>year</code></td>
@@ -913,6 +918,11 @@
 <td><code>private_repo_auth</code></td>
 <td><code>app</code> / <code>pat</code>, default <code>app</code> (asked only when <code>private_repo_deps=true</code>)</td>
 <td>How CI authenticates to clone the private deps. <strong>app</strong> = org-owned GitHub App, per-run token via <code>actions/create-github-app-token@v3</code> using <code>client-id</code> (org secrets <code>CI_APP_CLIENT_ID</code> + <code>CI_APP_PRIVATE_KEY</code>, names configurable; the App needs Contents:read on the private repos). <strong>pat</strong> = the <code>PRIVATE_REPO_ACCESS_TOKEN</code> secret. See <a href="private-repo-auth/">Private repo auth</a>.</td>
+</tr>
+<tr>
+<td><code>version_push_user</code></td>
+<td>free text, default empty (asked only for <code>ci_platform</code> forgejo or both)</td>
+<td>Forgejo release account: its token is the <code>VERSION_PUSH_TOKEN</code> secret and it alone may push to <code>main</code>. Use a restricted machine user; <code>scripts/setup_forgejo_repo.sh</code> adds it as a write collaborator and puts it alone on the push whitelist. Empty means the account running the script. See <a href="branch-protection/">Branch protection</a>.</td>
 </tr>
 <tr>
 <td><code>enable_renovate</code></td>
@@ -970,7 +980,7 @@
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                      </span><span class="c1"># run tests</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files<span class="w">  </span><span class="c1"># run all lint checks manually</span>
 </code></pre></div>
-<p>Version bumping and releasing are handled automatically on every merge to <code>main</code>: <code>versioning.yml</code> runs <code>cz bump</code>, pushes the tag (as the release-bot App when configured, else <code>github-actions[bot]</code>), and <code>release.yml</code> builds the GitHub release — and publishes to PyPI if <code>enable_pypi_publishing</code>. Manual override:</p>
+<p>Version bumping and releasing are handled automatically on every merge to <code>main</code>: <code>versioning.yml</code> runs <code>cz bump</code>, pushes the tag (as the release-bot App when configured, else <code>github-actions[bot]</code>), and <code>release.yml</code> builds the GitHub release: and publishes to PyPI if <code>enable_pypi_publishing</code>. Manual override:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cz<span class="w"> </span>bump<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>push<span class="w"> </span>--follow-tags
 </code></pre></div>
 <h2 id="project-structure-generated">Project structure (generated)<a class="headerlink" href="#project-structure-generated" title="Permanent link">&para;</a></h2>
@@ -989,19 +999,20 @@
 <a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>│       ├── versioning.yml       # on merge to main: cz bump + tag (App bot or GITHUB_TOKEN)
 <a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>│       ├── release.yml          # on tag/dispatch: build → GitHub release (+ PyPI if enabled)
 <a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>│       ├── renovate.yml         # nightly Renovate as the CI App (if enable_renovate)
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>│       ├── pr-review.yml        # optional — only if enable_llm_pr_review
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>│       └── docs.yml             # optional — only if enable_docs_publishing
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>│       ├── pr-review.yml        # optional: only if enable_llm_pr_review
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>│       └── docs.yml             # optional: only if enable_docs_publishing
 <a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>├── scripts/
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>│   ├── setup_repo.sh            # guided: create repo → install App → protect main
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>│   └── setup_branch_protection.sh  # install the main-protected ruleset
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>├── docs/
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>│   ├── index.md
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>│   └── repository-setup.md      # App, permissions, secrets, protection
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>├── renovate.json                # extends renovate_preset (if enable_renovate)
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>├── pyproject.toml
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>├── CITATION.cff                 # citation metadata for Zenodo + GitHub
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>├── .pre-commit-config.yaml
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>└── LICENSE
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>│   ├── setup_repo.sh            # GitHub (ci_platform github/both): create repo → install App → protect main
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>│   ├── setup_branch_protection.sh  # GitHub: install the main-protected ruleset
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>│   └── setup_forgejo_repo.sh    # Forgejo (ci_platform forgejo/both): create private repo, release account, protect main, squash only
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>├── docs/
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>│   ├── index.md
+<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>│   └── repository-setup.md      # App, permissions, secrets, protection
+<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>├── renovate.json                # extends renovate_preset (if enable_renovate)
+<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>├── pyproject.toml
+<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>├── CITATION.cff                 # citation metadata for Zenodo + GitHub
+<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>├── .pre-commit-config.yaml
+<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>└── LICENSE
 </code></pre></div>
 
 

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -654,16 +654,16 @@
 <h2 id="first-run">First run<a class="headerlink" href="#first-run" title="Permanent link">&para;</a></h2>
 <p>On first run, <code>act</code> asks which Docker image size to use:</p>
 <ul>
-<li><strong>Micro</strong> — minimal, fast to download, may lack some tools</li>
-<li><strong>Medium</strong> — recommended for most workflows</li>
-<li><strong>Large</strong> — full GitHub Actions environment, ~20 GB</li>
+<li><strong>Micro</strong>: minimal, fast to download, may lack some tools</li>
+<li><strong>Medium</strong>: recommended for most workflows</li>
+<li><strong>Large</strong>: full GitHub Actions environment, ~20 GB</li>
 </ul>
 <p>For this template's workflows, <strong>Medium</strong> is sufficient.</p>
 <h2 id="known-limitations">Known limitations<a class="headerlink" href="#known-limitations" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>act</code> doesn't support all GitHub Actions features (e.g. <code>workflow_run</code>, some contexts)</li>
 <li>Some actions that call back to GitHub APIs may behave differently</li>
-<li><code>gitleaks</code> uses the <code>golang</code> language in its pre-commit hook and requires Go to be installed locally — see <a href="../pre-commit/">Pre-commit hooks</a></li>
+<li><code>gitleaks</code> uses the <code>golang</code> language in its pre-commit hook and requires Go to be installed locally: see <a href="../pre-commit/">Pre-commit hooks</a></li>
 <li>OIDC trusted publishing (<code>uv publish --trusted-publishing auto</code>) does not work locally; skip the publish step when testing <code>release.yml</code> with act</li>
 </ul>
 

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -441,19 +441,19 @@
   <a href="#gitleaks-handling-false-positives" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Gitleaks — handling false positives
+        Gitleaks: handling false positives
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Gitleaks — handling false positives">
+    <nav class="md-nav" aria-label="Gitleaks: handling false positives">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#option-1-inline-allowlist-single-occurrence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option 1 — inline allowlist (single occurrence)
+        Option 1: inline allowlist (single occurrence)
       
     </span>
   </a>
@@ -464,7 +464,7 @@
   <a href="#option-2-allowlist-in-gitleakstoml-recurring-pattern" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option 2 — allowlist in .gitleaks.toml (recurring pattern)
+        Option 2: allowlist in .gitleaks.toml (recurring pattern)
       
     </span>
   </a>
@@ -475,7 +475,7 @@
   <a href="#option-3-skip-for-one-commit-last-resort" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option 3 — skip for one commit (last resort)
+        Option 3: skip for one commit (last resort)
       
     </span>
   </a>
@@ -491,7 +491,7 @@
   <a href="#gitleaks-go-requirement" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Gitleaks — Go requirement
+        Gitleaks: Go requirement
       
     </span>
   </a>
@@ -601,19 +601,19 @@
   <a href="#gitleaks-handling-false-positives" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Gitleaks — handling false positives
+        Gitleaks: handling false positives
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Gitleaks — handling false positives">
+    <nav class="md-nav" aria-label="Gitleaks: handling false positives">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#option-1-inline-allowlist-single-occurrence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option 1 — inline allowlist (single occurrence)
+        Option 1: inline allowlist (single occurrence)
       
     </span>
   </a>
@@ -624,7 +624,7 @@
   <a href="#option-2-allowlist-in-gitleakstoml-recurring-pattern" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option 2 — allowlist in .gitleaks.toml (recurring pattern)
+        Option 2: allowlist in .gitleaks.toml (recurring pattern)
       
     </span>
   </a>
@@ -635,7 +635,7 @@
   <a href="#option-3-skip-for-one-commit-last-resort" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option 3 — skip for one commit (last resort)
+        Option 3: skip for one commit (last resort)
       
     </span>
   </a>
@@ -651,7 +651,7 @@
   <a href="#gitleaks-go-requirement" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Gitleaks — Go requirement
+        Gitleaks: Go requirement
       
     </span>
   </a>
@@ -710,7 +710,7 @@
 </tr>
 <tr>
 <td><code>gitleaks</code></td>
-<td>Secret scanning — blocks commits containing API keys, tokens, passwords</td>
+<td>Secret scanning: blocks commits containing API keys, tokens, passwords</td>
 </tr>
 </tbody>
 </table>
@@ -720,13 +720,13 @@
 <p>Run all hooks manually against every file:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
 </code></pre></div>
-<h2 id="gitleaks-handling-false-positives">Gitleaks — handling false positives<a class="headerlink" href="#gitleaks-handling-false-positives" title="Permanent link">&para;</a></h2>
+<h2 id="gitleaks-handling-false-positives">Gitleaks: handling false positives<a class="headerlink" href="#gitleaks-handling-false-positives" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/gitleaks/gitleaks">Gitleaks</a> scans staged content against a large ruleset of known secret patterns. Occasionally it flags test fixtures, example keys, or other non-sensitive strings.</p>
-<h3 id="option-1-inline-allowlist-single-occurrence">Option 1 — inline allowlist (single occurrence)<a class="headerlink" href="#option-1-inline-allowlist-single-occurrence" title="Permanent link">&para;</a></h3>
+<h3 id="option-1-inline-allowlist-single-occurrence">Option 1: inline allowlist (single occurrence)<a class="headerlink" href="#option-1-inline-allowlist-single-occurrence" title="Permanent link">&para;</a></h3>
 <p>Add a <code>gitleaks:allow</code> comment on the offending line:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">EXAMPLE_API_KEY</span> <span class="o">=</span> <span class="s2">"AKIAIOSFODNN7EXAMPLE"</span>  <span class="c1"># gitleaks:allow</span>
 </code></pre></div>
-<h3 id="option-2-allowlist-in-gitleakstoml-recurring-pattern">Option 2 — allowlist in <code>.gitleaks.toml</code> (recurring pattern)<a class="headerlink" href="#option-2-allowlist-in-gitleakstoml-recurring-pattern" title="Permanent link">&para;</a></h3>
+<h3 id="option-2-allowlist-in-gitleakstoml-recurring-pattern">Option 2: allowlist in <code>.gitleaks.toml</code> (recurring pattern)<a class="headerlink" href="#option-2-allowlist-in-gitleakstoml-recurring-pattern" title="Permanent link">&para;</a></h3>
 <p>The template includes a <code>.gitleaks.toml</code> at the repo root. Uncomment and extend the relevant section:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[allowlist]</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Global allowlist"</span>
@@ -742,11 +742,11 @@
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="p">]</span>
 </code></pre></div>
 <p>See the <a href="https://github.com/gitleaks/gitleaks#allowlisting">gitleaks allowlist docs</a> for the full set of options (per-rule allowlists, commit SHAs, etc.).</p>
-<h3 id="option-3-skip-for-one-commit-last-resort">Option 3 — skip for one commit (last resort)<a class="headerlink" href="#option-3-skip-for-one-commit-last-resort" title="Permanent link">&para;</a></h3>
+<h3 id="option-3-skip-for-one-commit-last-resort">Option 3: skip for one commit (last resort)<a class="headerlink" href="#option-3-skip-for-one-commit-last-resort" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">SKIP</span><span class="o">=</span>gitleaks<span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"chore: ..."</span>
 </code></pre></div>
-<p>Use this sparingly — it bypasses the check entirely for that commit.</p>
-<h2 id="gitleaks-go-requirement">Gitleaks — Go requirement<a class="headerlink" href="#gitleaks-go-requirement" title="Permanent link">&para;</a></h2>
+<p>Use this sparingly: it bypasses the check entirely for that commit.</p>
+<h2 id="gitleaks-go-requirement">Gitleaks: Go requirement<a class="headerlink" href="#gitleaks-go-requirement" title="Permanent link">&para;</a></h2>
 <p>Gitleaks uses <code>language: golang</code> in its pre-commit hook definition. pre-commit will download and compile it automatically, but <strong>Go must be installed on the machine</strong>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># macOS</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>brew<span class="w"> </span>install<span class="w"> </span>go

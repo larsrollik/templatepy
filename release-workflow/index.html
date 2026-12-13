@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -671,7 +671,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>main  ←── PR merges from feature/bug/hotfix branches
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>feature/*, fix/*, chore/*  ←── created from main, deleted after merge
 </code></pre></div>
-<p>Tags on <code>main</code> are the release record. There is no <code>prod</code> branch — <code>git checkout v1.2.3</code> gives you any released state.</p>
+<p>Tags on <code>main</code> are the release record. There is no <code>prod</code> branch: <code>git checkout v1.2.3</code> gives you any released state.</p>
 <h2 id="step-by-step">Step-by-step<a class="headerlink" href="#step-by-step" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 1. Create a branch</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>git<span class="w"> </span>checkout<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
@@ -684,7 +684,7 @@
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>feature/my-feature
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--title<span class="w"> </span><span class="s2">"feat: my feature"</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># 4. CI runs: lint on push, tests on PR to main — merge is blocked until green</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># 4. CI runs: lint on push, tests on PR to main; merge is blocked until green</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># 5. Merge PR (rebase or squash)</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>gh<span class="w"> </span>pr<span class="w"> </span>merge<span class="w"> </span>--rebase<span class="w"> </span>--delete-branch
@@ -724,7 +724,7 @@
 </tr>
 </tbody>
 </table>
-<p>If there are no bumpable commits since the last tag, <code>versioning.yml</code> exits silently — no error, no tag.</p>
+<p>If there are no bumpable commits since the last tag, <code>versioning.yml</code> exits silently: no error, no tag.</p>
 <h2 id="manual-bump-override">Manual bump (override)<a class="headerlink" href="#manual-bump-override" title="Permanent link">&para;</a></h2>
 <p>Automated bumping covers most cases. Override when needed:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cz<span class="w"> </span>bump<span class="w"> </span>--increment<span class="w"> </span>PATCH

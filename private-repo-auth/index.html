@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -482,7 +482,7 @@
   <a href="#app-org-owned-github-app-default-recommended" class="md-nav__link">
     <span class="md-ellipsis">
       
-        app — org-owned GitHub App (default, recommended)
+        app: org-owned GitHub App (default, recommended)
       
     </span>
   </a>
@@ -493,7 +493,7 @@
   <a href="#pat-personal-access-token" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pat — personal access token
+        pat: personal access token
       
     </span>
   </a>
@@ -538,7 +538,7 @@
   <a href="#app-org-owned-github-app-default-recommended" class="md-nav__link">
     <span class="md-ellipsis">
       
-        app — org-owned GitHub App (default, recommended)
+        app: org-owned GitHub App (default, recommended)
       
     </span>
   </a>
@@ -549,7 +549,7 @@
   <a href="#pat-personal-access-token" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pat — personal access token
+        pat: personal access token
       
     </span>
   </a>
@@ -580,8 +580,8 @@
 <p>If your package depends on <strong>private</strong> GitHub repos (e.g. <code>git+</code>/workspace deps that
 aren't on PyPI), CI needs credentials to clone them. Set <code>private_repo_deps=true</code> at
 generation time and pick how CI authenticates via <code>private_repo_auth</code>.</p>
-<p>Only <strong>private</strong> dependency repos need this — public deps clone anonymously.</p>
-<h2 id="app-org-owned-github-app-default-recommended"><code>app</code> — org-owned GitHub App (default, recommended)<a class="headerlink" href="#app-org-owned-github-app-default-recommended" title="Permanent link">&para;</a></h2>
+<p>Only <strong>private</strong> dependency repos need this: public deps clone anonymously.</p>
+<h2 id="app-org-owned-github-app-default-recommended"><code>app</code>: org-owned GitHub App (default, recommended)<a class="headerlink" href="#app-org-owned-github-app-default-recommended" title="Permanent link">&para;</a></h2>
 <p>CI mints a short-lived, per-run installation token via
 <code>actions/create-github-app-token@v3</code>, then rewrites git to use it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/create-github-app-token@v3</span>
@@ -593,14 +593,14 @@ generation time and pick how CI authenticates via <code>private_repo_auth</code>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">git config --global url."https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/".insteadOf "https://github.com/"</span>
 </code></pre></div>
 <p>The token step uses <code>client-id</code> (the App's <strong>Client ID</strong>), not the deprecated <code>app-id</code>
-input. The secret names are copier variables — <code>ci_app_client_id_secret</code> (default
-<code>CI_APP_CLIENT_ID</code>) and <code>ci_app_private_key_secret</code> (default <code>CI_APP_PRIVATE_KEY</code>) — so
+input. The secret names are copier variables (<code>ci_app_client_id_secret</code>, default
+<code>CI_APP_CLIENT_ID</code>, and <code>ci_app_private_key_secret</code>, default <code>CI_APP_PRIVATE_KEY</code>), so
 an org with several Apps can scope them (e.g. <code>MYORG_CI_CLIENT_ID</code>). The Client ID and
 the private key <strong>must belong to the same App</strong>, or the token mint fails with
 <code>A JSON web token could not be decoded</code>.</p>
 <p>Setup (once per org):</p>
 <ol>
-<li>Create an <strong>org-owned</strong> GitHub App: <code>https://github.com/organizations/&lt;ORG&gt;/settings/apps/new</code> — <strong>Contents: Read-only</strong>, webhook off.</li>
+<li>Create an <strong>org-owned</strong> GitHub App: <code>https://github.com/organizations/&lt;ORG&gt;/settings/apps/new</code> with <strong>Contents: Read-only</strong> and the webhook off.</li>
 <li>Generate a private key (<code>.pem</code>) and note the <strong>Client ID</strong> (<code>Iv23li…</code>, on the App's General page).</li>
 <li><strong>Install</strong> the App on the <strong>private</strong> repos that CI clones (Contents:read). The
    repo running the workflow does <em>not</em> need to be installed (it mints via <code>owner:</code>
@@ -609,7 +609,7 @@ the private key <strong>must belong to the same App</strong>, or the token mint 
 </ol>
 <p>Why this over a PAT: not tied to any user, tokens are short-lived and auto-expire
 (nothing to rotate), and access is scoped to the installed repos.</p>
-<h2 id="pat-personal-access-token"><code>pat</code> — personal access token<a class="headerlink" href="#pat-personal-access-token" title="Permanent link">&para;</a></h2>
+<h2 id="pat-personal-access-token"><code>pat</code>: personal access token<a class="headerlink" href="#pat-personal-access-token" title="Permanent link">&para;</a></h2>
 <p>CI uses a <code>PRIVATE_REPO_ACCESS_TOKEN</code> secret:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">env</span><span class="p">:</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="nt">PRIVATE_REPO_ACCESS_TOKEN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.PRIVATE_REPO_ACCESS_TOKEN }}</span>
@@ -620,7 +620,7 @@ the private key <strong>must belong to the same App</strong>, or the token mint 
 </code></pre></div>
 <p>Setup: create a fine-grained PAT with <strong>Contents: Read-only</strong> on the private dep repos
 and store it as the <code>PRIVATE_REPO_ACCESS_TOKEN</code> secret (repo or org level). Simpler, but
-tied to a user account and expires (≤1 year) — prefer <code>app</code> for shared/long-lived infra.</p>
+tied to a user account and expires (≤1 year): prefer <code>app</code> for shared/long-lived infra.</p>
 
 
 
