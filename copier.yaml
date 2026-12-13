@@ -118,6 +118,13 @@ ci_platform:
     "GitHub Actions only (.github/workflows)": github
     "Forgejo Actions only (.forgejo/workflows)": forgejo
 
+version_push_user:
+  type: str
+  help: "Forgejo account whose token is the VERSION_PUSH_TOKEN secret and that alone may push to main: a restricted release bot account, added to the repo as a write collaborator by scripts/setup_forgejo_repo.sh. Empty means the account running the setup script."
+  when: "[[ ci_platform in ['forgejo','both'] ]]"
+  default: ""
+  validator: "[% if version_push_user and not (version_push_user | replace('-', '') | replace('_', '') | replace('.', '')).isalnum() %]Give a Forgejo user name: letters, digits, '-', '_' and '.' only.[% endif %]"
+
 enable_renovate:
   type: bool
   help: "Add a nightly Renovate workflow and renovate.json (GitHub only)? Renovate runs as the GitHub App whose secrets are named below, so CI runs on its PRs."

@@ -20,11 +20,20 @@ branch, block force-pushes and deletion, and bypass **repository admins** and th
 **release-bot App**. It is idempotent; tune with `--reviews N` / `--check <job>`.
 
 With `ci_platform` forgejo or both, `bash scripts/setup_forgejo_repo.sh` is the
-Forgejo equivalent: it creates the repo private, protects `main` through the
-Forgejo API (required `CI / CI (pull_request)` check, push whitelist holding the
-account whose token is the `VERSION_PUSH_TOKEN` secret, applied to admins, no
-required approvals) and sets squash-only merges with branch deletion. Forgejo has
-no App model, so the whitelisted account replaces the bypass App.
+Forgejo equivalent: it creates the repo private, adds the release account as a
+collaborator with write permission, protects `main` through the Forgejo API
+(required `CI / CI (pull_request)` check, push whitelist holding only the release
+account, applied to admins, no required approvals) and sets squash-only merges
+with branch deletion. Forgejo has no App model, so the whitelisted account
+replaces the bypass App.
+
+The release account is a dedicated, restricted machine user named by the
+`version_push_user` answer (empty: the account running the script). Its token,
+with the scope `write:repository` only, is the `VERSION_PUSH_TOKEN` secret, set
+on the repo or once as a user or organization level Actions secret on the owning
+account. Being the only whitelisted account, it is the only one that pushes to
+`main`; people, admins included, go through pull requests. The script checks the
+account exists and stops with a message if it does not.
 
 The full setup, including the App, the exact permissions it needs, and the
 `CI_BOT_APP_ID` / `CI_BOT_PRIVATE_KEY` credentials, is documented in the
