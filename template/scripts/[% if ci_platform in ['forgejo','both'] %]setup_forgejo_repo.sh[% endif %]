@@ -1,21 +1,27 @@
 #!/usr/bin/env bash
 # Set up this project's repository on a Forgejo instance, through the Forgejo API:
 #   1. create the repo, private, under the owner (a user or an organization) and push
-#   2. protect `main`: the aggregate CI check is required on pull requests, only the
+#   2. give the release account write access as a collaborator (Forgejo only
+#      whitelists accounts that can write to the repo)
+#   3. protect `main`: the aggregate CI check is required on pull requests, only the
 #      release account may push (release.yml commits the version bump through the
 #      contents API with the VERSION_PUSH_TOKEN secret), the rule applies to admins,
 #      and no approval is required (a solo owner cannot approve their own PR)
-#   3. merge settings: squash only, branch deleted after merge
-#   4. print the one manual step: the VERSION_PUSH_TOKEN Actions secret
+#   4. merge settings: squash only, branch deleted after merge
+#   5. print the one manual step: the VERSION_PUSH_TOKEN Actions secret
 #
 # Forgejo has no App model, so the release account is a normal account whose token
-# is stored as VERSION_PUSH_TOKEN; by default that is the account running this script.
+# is stored as VERSION_PUSH_TOKEN. Use a restricted machine account for it (the
+# version_push_user answer, or --push-user): it is the only account on main's push
+# whitelist, so people go through pull requests. Without one, the account running
+# this script is whitelisted and step 2 is skipped.
 #
 # Authentication: the token the git credential helper holds for the host
 # (`git credential fill`), the same one `git push` uses. Store it once with a push
 # or with `tea login add`. Needs `curl`, `git` and `python3`.
 #
-# Every step is idempotent: an existing repo is reused, an existing rule is updated.
+# Every step is idempotent: an existing repo is reused, the collaborator grant is
+# reapplied, an existing rule is updated.
 #
 # Usage: bash scripts/setup_forgejo_repo.sh [--host HOST] [--repo owner/name]
 #                                           [--push-user USER] [--check CONTEXT]
@@ -23,6 +29,8 @@
 set -euo pipefail
 
 DEFAULT_HOST="[% if git_host != 'github.com' %][[ git_host ]][% endif %]"
+# The release account from the version_push_user answer; empty means the caller.
+DEFAULT_PUSH_USER="[[ version_push_user ]]"
 HOST="" REPO="[[ github_username ]]/[[ github_repo ]]" PUSH_USER="" SKIP_CREATE=""
 # Forgejo reports a job's status as "<workflow name> / <job name> (<event>)"; the
 # aggregate job of ci.yml is "CI" in the workflow "CI", required on pull requests.
@@ -78,13 +86,27 @@ api() {
 json_get() { python3 -c 'import json, sys; print(json.load(sys.stdin)[sys.argv[1]])' "$1"; }
 
 LOGIN=$(api GET /user | json_get login)
-PUSH_USER="${PUSH_USER:-$LOGIN}"
+PUSH_USER="${PUSH_USER:-${DEFAULT_PUSH_USER:-$LOGIN}}"
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+# Forgejo user names are case-insensitive. The release account needs a collaborator
+# grant unless it is the caller or the owning user (both already have access).
+GRANT=""
+if [ "$(lower "$PUSH_USER")" != "$(lower "$LOGIN")" ] \
+   && [ "$(lower "$PUSH_USER")" != "$(lower "$OWNER")" ]; then
+  GRANT=1
+  if ! ALLOW_404=1 api GET "/users/$PUSH_USER" >/dev/null; then
+    echo "The release account '$PUSH_USER' does not exist on $HOST." >&2
+    echo "Create it first (a restricted user, no admin rights), then re-run; or pass" >&2
+    echo "--push-user with an existing account." >&2
+    exit 1
+  fi
+fi
 echo "==> Host: $HOST  repo: $OWNER/$NAME  token user: $LOGIN  push whitelist: $PUSH_USER"
 
 # ── Step 1: create the repo (private) and push ───────────────────────────────
 if [ -z "$SKIP_CREATE" ]; then
   if ALLOW_404=1 api GET "/repos/$OWNER/$NAME" >/dev/null; then
-    echo "==> Step 1/3: $OWNER/$NAME exists, reusing it"
+    echo "==> Step 1/4: $OWNER/$NAME exists, reusing it"
   else
     CREATE="{\"name\": \"$NAME\", \"private\": true, \"default_branch\": \"main\"}"
     if [ "$OWNER" = "$LOGIN" ]; then
@@ -92,7 +114,7 @@ if [ -z "$SKIP_CREATE" ]; then
     else
       api POST "/orgs/$OWNER/repos" "$CREATE" >/dev/null
     fi
-    echo "==> Step 1/3: created $OWNER/$NAME (private)"
+    echo "==> Step 1/4: created $OWNER/$NAME (private)"
   fi
   if ! git remote get-url origin >/dev/null 2>&1; then
     git add -A && git commit -m "chore: initial commit from templatepy" -q || true
@@ -102,7 +124,17 @@ if [ -z "$SKIP_CREATE" ]; then
   fi
 fi
 
-# ── Step 2: protect main ─────────────────────────────────────────────────────
+# ── Step 2: release account as write collaborator ───────────────────────────
+# Forgejo rejects a push whitelist entry without write access, so this comes first.
+# PUT is idempotent: re-running sets the same permission again.
+if [ -n "$GRANT" ]; then
+  api PUT "/repos/$OWNER/$NAME/collaborators/$PUSH_USER" '{"permission": "write"}' >/dev/null
+  echo "==> Step 2/4: $PUSH_USER is a collaborator with write permission"
+else
+  echo "==> Step 2/4: $PUSH_USER already has access, no collaborator needed"
+fi
+
+# ── Step 3: protect main ─────────────────────────────────────────────────────
 RULE=$(cat <<JSON
 {
   "rule_name": "main",
@@ -121,13 +153,13 @@ JSON
 )
 if ALLOW_404=1 api GET "/repos/$OWNER/$NAME/branch_protections/main" >/dev/null; then
   api PATCH "/repos/$OWNER/$NAME/branch_protections/main" "$RULE" >/dev/null
-  echo "==> Step 2/3: updated the protection rule on main"
+  echo "==> Step 3/4: updated the protection rule on main"
 else
   api POST "/repos/$OWNER/$NAME/branch_protections" "$RULE" >/dev/null
-  echo "==> Step 2/3: protected main"
+  echo "==> Step 3/4: protected main"
 fi
 
-# ── Step 3: merge settings ───────────────────────────────────────────────────
+# ── Step 4: merge settings ───────────────────────────────────────────────────
 api PATCH "/repos/$OWNER/$NAME" '{
   "has_actions": true,
   "allow_merge_commits": false,
@@ -138,13 +170,22 @@ api PATCH "/repos/$OWNER/$NAME" '{
   "default_merge_style": "squash",
   "default_delete_branch_after_merge": true
 }' >/dev/null
-echo "==> Step 3/3: squash merge only, branches deleted after merge"
+echo "==> Step 4/4: squash merge only, branches deleted after merge"
 
+if [ "$OWNER" = "$LOGIN" ]; then
+  OWNER_SECRETS="https://$HOST/user/settings/actions/secrets"
+else
+  OWNER_SECRETS="https://$HOST/org/$OWNER/settings/actions/secrets"
+fi
 cat <<EOF
 
 Manual step: set the VERSION_PUSH_TOKEN secret.
-  https://$HOST/$OWNER/$NAME/settings/actions/secrets
-  Name VERSION_PUSH_TOKEN, value: an access token of $PUSH_USER with repository
-  read and write scope. release.yml commits the version bump to main with it; without
-  it, release.yml fails on every push to main.
+  Signed in as $PUSH_USER, create an access token (Settings, Applications) with
+  the scope write:repository only. release.yml commits the version bump to main
+  with it; without it, release.yml fails on every push to main.
+  Store it as the Actions secret VERSION_PUSH_TOKEN, either
+  - on this repo (Settings, Actions, Secrets):
+      https://$HOST/$OWNER/$NAME/settings/actions/secrets
+  - or once for every repo of $OWNER, as a user or organization level secret:
+      $OWNER_SECRETS
 EOF

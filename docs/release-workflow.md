@@ -7,7 +7,7 @@ main  ←── PR merges from feature/bug/hotfix branches
 feature/*, fix/*, chore/*  ←── created from main, deleted after merge
 ```
 
-Tags on `main` are the release record. There is no `prod` branch — `git checkout v1.2.3` gives you any released state.
+Tags on `main` are the release record. There is no `prod` branch: `git checkout v1.2.3` gives you any released state.
 
 ## Step-by-step
 
@@ -23,7 +23,7 @@ cz commit        # interactive prompt enforcing Conventional Commits
 git push -u origin feature/my-feature
 gh pr create --base main --title "feat: my feature"
 
-# 4. CI runs: lint on push, tests on PR to main — merge is blocked until green
+# 4. CI runs: lint on push, tests on PR to main; merge is blocked until green
 
 # 5. Merge PR (rebase or squash)
 gh pr merge --rebase --delete-branch
@@ -50,7 +50,7 @@ Commitizen reads all commits since the previous tag:
 | at least one `feat:` | **minor** `0.x.0` |
 | `BREAKING CHANGE:` footer or `feat!:`/`fix!:` | **major** `x.0.0` |
 
-If there are no bumpable commits since the last tag, `versioning.yml` exits silently — no error, no tag.
+If there are no bumpable commits since the last tag, `versioning.yml` exits silently: no error, no tag.
 
 ## Manual bump (override)
 

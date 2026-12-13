@@ -1,5 +1,5 @@
-# templatepy — copier template configuration
-# Usage: copier copy gh:larsrollik/templatepy my-new-project
+# templatepy: copier template configuration
+# Usage: copier copy https://git.20172024.xyz/larsrollik/templatepy.git my-new-project
 # Update: copier update (inside an existing generated project)
 
 _subdirectory: template
@@ -34,7 +34,7 @@ project_name:
 
 project_slug:
   type: str
-  help: "Python package name — lowercase, underscores (e.g. 'my_awesome_project')"
+  help: "Python package name: lowercase, underscores (e.g. 'my_awesome_project')"
   default: "[[ project_name | lower | replace(' ', '_') | replace('-', '_') ]]"
 
 project_description:
@@ -83,7 +83,7 @@ year:
 
 license_type:
   type: str
-  help: "Licence for the generated project. noncommercial = BSD-3-Clause-NonCommercial (BSD-3 terms plus a non-commercial clause; research/academic/education only, commercial use needs a separate agreement). bsd3 = BSD-3-Clause (hardware wrappers and utilities — allows commercial use). none = no licence while the choice is undecided (private repos only): no LICENSE file and no licence metadata, so all rights are reserved."
+  help: "Licence for the generated project. noncommercial = BSD-3-Clause-NonCommercial (BSD-3 terms plus a non-commercial clause; research/academic/education only, commercial use needs a separate agreement). bsd3 = BSD-3-Clause (hardware wrappers and utilities: allows commercial use). none = no licence while the choice is undecided (private repos only): no LICENSE file and no licence metadata, so all rights are reserved."
   choices:
     "BSD-3 + non-commercial clause (default)": noncommercial
     "BSD-3-Clause (hardware wrappers / utilities)": bsd3
@@ -117,6 +117,13 @@ ci_platform:
     "Both GitHub Actions and Forgejo Actions": both
     "GitHub Actions only (.github/workflows)": github
     "Forgejo Actions only (.forgejo/workflows)": forgejo
+
+version_push_user:
+  type: str
+  help: "Forgejo account whose token is the VERSION_PUSH_TOKEN secret and that alone may push to main: a restricted release bot account, added to the repo as a write collaborator by scripts/setup_forgejo_repo.sh. Empty means the account running the setup script."
+  when: "[[ ci_platform in ['forgejo','both'] ]]"
+  default: ""
+  validator: "[% if version_push_user and not (version_push_user | replace('-', '') | replace('_', '') | replace('.', '')).isalnum() %]Give a Forgejo user name: letters, digits, '-', '_' and '.' only.[% endif %]"
 
 enable_renovate:
   type: bool

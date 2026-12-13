@@ -6,7 +6,7 @@ name: Versioning
 # Adaptive push identity (so the same file works before and after you protect main):
 #   - If the repo (or its org) defines the CI_BOT_CLIENT_ID variable and the
 #     CI_BOT_PRIVATE_KEY secret, the bump is pushed by that GitHub App. Required
-#     when main is protected and the App is a ruleset bypass actor — see
+#     when main is protected and the App is a ruleset bypass actor: see
 #     docs/repository-setup.md. The App-token tag push triggers release.yml directly.
 #   - Otherwise it falls back to the default GITHUB_TOKEN (github-actions[bot]),
 #     which works on an unprotected main; that tag push cannot fire release.yml's
@@ -64,7 +64,7 @@ jobs:
         run: |
           uvx --from commitizen cz bump --yes || EXIT=$?
           if [ "${EXIT:-0}" -eq 21 ] || [ "${EXIT:-0}" -eq 6 ]; then
-            echo "No bumpable commits since last tag — nothing to release."
+            echo "No bumpable commits since last tag: nothing to release."
             exit 0
           fi
           [ "${EXIT:-0}" -eq 0 ] || exit "$EXIT"
