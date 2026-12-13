@@ -62,7 +62,7 @@ jobs:
         run: |
           uvx --from commitizen cz bump --files-only --yes || EXIT=$?
           if [ "${EXIT:-0}" -eq 21 ] || [ "${EXIT:-0}" -eq 6 ]; then
-            echo "No bumpable commits since last tag — skipping."
+            echo "No bumpable commits since last tag: skipping."
             echo "skipped=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi

@@ -39,7 +39,7 @@ jobs:
   #         PR_NUMBER: ${{ github.event.pull_request.number }}
   #       run: |
   #         if [ -z "$ANTHROPIC_API_KEY" ]; then
-  #           echo "ANTHROPIC_API_KEY not set — skipping."
+  #           echo "ANTHROPIC_API_KEY not set: skipping."
   #           exit 0
   #         fi
   #         REVIEW=$(curl -s https://api.anthropic.com/v1/messages \
@@ -88,7 +88,7 @@ jobs:
   #           | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])")
   #         gh pr comment "$PR_NUMBER" --body "## Ollama PR Review (${OLLAMA_MODEL})\n\n${REVIEW}"
 
-  # Placeholder — remove once an option above is uncommented
+  # Placeholder: remove once an option above is uncommented
   no-op:
     name: LLM review (not configured)
     runs-on: ubuntu-latest

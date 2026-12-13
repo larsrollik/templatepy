@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+# Set up this project's repository on a Forgejo instance, through the Forgejo API:
+#   1. create the repo, private, under the owner (a user or an organization) and push
+#   2. give the release account write access as a collaborator (Forgejo only
+#      whitelists accounts that can write to the repo)
+#   3. protect `main`: the aggregate CI check is required on pull requests, only the
+#      release account may push (release.yml commits the version bump through the
+#      contents API with the VERSION_PUSH_TOKEN secret), the rule applies to admins,
+#      and no approval is required (a solo owner cannot approve their own PR)
+#   4. merge settings: squash only, branch deleted after merge
+#   5. print the one manual step: the VERSION_PUSH_TOKEN Actions secret
+#
+# Forgejo has no App model, so the release account is a normal account whose token
+# is stored as VERSION_PUSH_TOKEN. Use a restricted machine account for it (the
+# version_push_user answer, or --push-user): it is the only account on main's push
+# whitelist, so people go through pull requests. Without one, the account running
+# this script is whitelisted and step 2 is skipped.
+#
+# Authentication: the token the git credential helper holds for the host
+# (`git credential fill`), the same one `git push` uses. Store it once with a push
+# or with `tea login add`. Needs `curl`, `git` and `python3`.
+#
+# Every step is idempotent: an existing repo is reused, the collaborator grant is
+# reapplied, an existing rule is updated.
+#
+# Usage: bash scripts/setup_forgejo_repo.sh [--host HOST] [--repo owner/name]
+#                                           [--push-user USER] [--check CONTEXT]
+#                                           [--skip-create]
+set -euo pipefail
+
+DEFAULT_HOST="[% if git_host != 'github.com' %][[ git_host ]][% endif %]"
+# The release account from the version_push_user answer; empty means the caller.
+DEFAULT_PUSH_USER="[[ version_push_user ]]"
+HOST="" REPO="[[ github_username ]]/[[ github_repo ]]" PUSH_USER="" SKIP_CREATE=""
+# Forgejo reports a job's status as "<workflow name> / <job name> (<event>)"; the
+# aggregate job of ci.yml is "CI" in the workflow "CI", required on pull requests.
+CHECK="CI / CI (pull_request)"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host)        HOST="$2"; shift 2 ;;
+    --repo)        REPO="$2"; shift 2 ;;
+    --push-user)   PUSH_USER="$2"; shift 2 ;;
+    --check)       CHECK="$2"; shift 2 ;;
+    --skip-create) SKIP_CREATE=1; shift ;;
+    *) echo "unknown arg: $1" >&2; exit 2 ;;
+  esac
+done
+
+# Host: flag, then git_host from the template answers, then the origin remote.
+if [ -z "$HOST" ]; then HOST="$DEFAULT_HOST"; fi
+if [ -z "$HOST" ] && ORIGIN=$(git remote get-url origin 2>/dev/null); then
+  HOST=$(printf '%s\n' "$ORIGIN" | sed -E 's#^[a-z+]+://([^@/]*@)?##; s#^[^@]*@##; s#[:/].*$##')
+fi
+if [ -z "$HOST" ] || [ "$HOST" = "github.com" ]; then
+  echo "No Forgejo host: pass --host HOST (git_host is github.com and origin is not Forgejo)." >&2
+  exit 1
+fi
+OWNER="${REPO%%/*}" NAME="${REPO#*/}"
+API="${FORGEJO_API_URL:-https://$HOST/api/v1}"  # override only to test against a stub
+
+TOKEN=$(printf 'protocol=https\nhost=%s\n\n' "$HOST" \
+  | GIT_TERMINAL_PROMPT=0 git credential fill 2>/dev/null | sed -n 's/^password=//p') || true
+if [ -z "$TOKEN" ]; then
+  echo "No credential for $HOST in the git credential helper." >&2
+  echo "Store one first (a push to the host, or \`tea login add\`), then re-run." >&2
+  exit 1
+fi
+
+# api METHOD PATH [JSON]: prints the response body; exits on HTTP >= 400 unless
+# ALLOW_404=1 and the status is 404 (then prints nothing and returns 1).
+api() {
+  local body status data=()
+  [ $# -lt 3 ] || data=(--data "$3")
+  body=$(mktemp)
+  # The token goes in through a file descriptor, not argv, so `ps` does not show it.
+  status=$(curl -sS -o "$body" -w '%{http_code}' -X "$1" "$API$2" \
+    -H @<(printf 'Authorization: token %s\n' "$TOKEN") \
+    -H 'Content-Type: application/json' ${data[@]+"${data[@]}"})
+  if [ "$status" = 404 ] && [ "${ALLOW_404:-}" = 1 ]; then rm -f "$body"; return 1; fi
+  if [ "$status" -ge 400 ]; then
+    echo "Forgejo API $1 $2 failed with HTTP $status:" >&2; cat "$body" >&2; echo >&2
+    rm -f "$body"; exit 1
+  fi
+  cat "$body"; rm -f "$body"
+}
+json_get() { python3 -c 'import json, sys; print(json.load(sys.stdin)[sys.argv[1]])' "$1"; }
+
+LOGIN=$(api GET /user | json_get login)
+PUSH_USER="${PUSH_USER:-${DEFAULT_PUSH_USER:-$LOGIN}}"
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+# Forgejo user names are case-insensitive. The release account needs a collaborator
+# grant unless it is the caller or the owning user (both already have access).
+GRANT=""
+if [ "$(lower "$PUSH_USER")" != "$(lower "$LOGIN")" ] \
+   && [ "$(lower "$PUSH_USER")" != "$(lower "$OWNER")" ]; then
+  GRANT=1
+  if ! ALLOW_404=1 api GET "/users/$PUSH_USER" >/dev/null; then
+    echo "The release account '$PUSH_USER' does not exist on $HOST." >&2
+    echo "Create it first (a restricted user, no admin rights), then re-run; or pass" >&2
+    echo "--push-user with an existing account." >&2
+    exit 1
+  fi
+fi
+echo "==> Host: $HOST  repo: $OWNER/$NAME  token user: $LOGIN  push whitelist: $PUSH_USER"
+
+# ── Step 1: create the repo (private) and push ───────────────────────────────
+if [ -z "$SKIP_CREATE" ]; then
+  if ALLOW_404=1 api GET "/repos/$OWNER/$NAME" >/dev/null; then
+    echo "==> Step 1/4: $OWNER/$NAME exists, reusing it"
+  else
+    CREATE="{\"name\": \"$NAME\", \"private\": true, \"default_branch\": \"main\"}"
+    if [ "$OWNER" = "$LOGIN" ]; then
+      api POST /user/repos "$CREATE" >/dev/null
+    else
+      api POST "/orgs/$OWNER/repos" "$CREATE" >/dev/null
+    fi
+    echo "==> Step 1/4: created $OWNER/$NAME (private)"
+  fi
+  if ! git remote get-url origin >/dev/null 2>&1; then
+    git add -A && git commit -m "chore: initial commit from templatepy" -q || true
+    git branch -M main
+    git remote add origin "https://$HOST/$OWNER/$NAME.git"
+    git push -u origin main
+  fi
+fi
+
+# ── Step 2: release account as write collaborator ───────────────────────────
+# Forgejo rejects a push whitelist entry without write access, so this comes first.
+# PUT is idempotent: re-running sets the same permission again.
+if [ -n "$GRANT" ]; then
+  api PUT "/repos/$OWNER/$NAME/collaborators/$PUSH_USER" '{"permission": "write"}' >/dev/null
+  echo "==> Step 2/4: $PUSH_USER is a collaborator with write permission"
+else
+  echo "==> Step 2/4: $PUSH_USER already has access, no collaborator needed"
+fi
+
+# ── Step 3: protect main ─────────────────────────────────────────────────────
+RULE=$(cat <<JSON
+{
+  "rule_name": "main",
+  "branch_name": "main",
+  "enable_push": true,
+  "enable_push_whitelist": true,
+  "push_whitelist_usernames": ["$PUSH_USER"],
+  "enable_status_check": true,
+  "status_check_contexts": ["$CHECK"],
+  "required_approvals": 0,
+  "block_on_rejected_reviews": true,
+  "dismiss_stale_approvals": true,
+  "apply_to_admins": true
+}
+JSON
+)
+if ALLOW_404=1 api GET "/repos/$OWNER/$NAME/branch_protections/main" >/dev/null; then
+  api PATCH "/repos/$OWNER/$NAME/branch_protections/main" "$RULE" >/dev/null
+  echo "==> Step 3/4: updated the protection rule on main"
+else
+  api POST "/repos/$OWNER/$NAME/branch_protections" "$RULE" >/dev/null
+  echo "==> Step 3/4: protected main"
+fi
+
+# ── Step 4: merge settings ───────────────────────────────────────────────────
+api PATCH "/repos/$OWNER/$NAME" '{
+  "has_actions": true,
+  "allow_merge_commits": false,
+  "allow_rebase": false,
+  "allow_rebase_explicit": false,
+  "allow_fast_forward_only_merge": false,
+  "allow_squash_merge": true,
+  "default_merge_style": "squash",
+  "default_delete_branch_after_merge": true
+}' >/dev/null
+echo "==> Step 4/4: squash merge only, branches deleted after merge"
+
+if [ "$OWNER" = "$LOGIN" ]; then
+  OWNER_SECRETS="https://$HOST/user/settings/actions/secrets"
+else
+  OWNER_SECRETS="https://$HOST/org/$OWNER/settings/actions/secrets"
+fi
+cat <<EOF
+
+Manual step: set the VERSION_PUSH_TOKEN secret.
+  Signed in as $PUSH_USER, create an access token (Settings, Applications) with
+  the scope write:repository only. release.yml commits the version bump to main
+  with it; without it, release.yml fails on every push to main.
+  Store it as the Actions secret VERSION_PUSH_TOKEN, either
+  - on this repo (Settings, Actions, Secrets):
+      https://$HOST/$OWNER/$NAME/settings/actions/secrets
+  - or once for every repo of $OWNER, as a user or organization level secret:
+      $OWNER_SECRETS
+EOF

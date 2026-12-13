@@ -3,7 +3,7 @@
 Applies only when the project was generated with `enable_pypi_publishing: true`
 (otherwise `release.yml` still makes the GitHub release but omits the publish
 step). When enabled, `release.yml` publishes to PyPI automatically on a `v*` tag.
-Authentication uses **OIDC trusted publishing** — no API token stored in GitHub
+Authentication uses **OIDC trusted publishing**: no API token stored in GitHub
 secrets.
 
 ## One-time setup on PyPI
@@ -18,7 +18,7 @@ secrets.
    - Environment name: *(leave blank)*
 4. Click **Add**
 
-That's it. The workflow handles authentication automatically — no token, no secret.
+That's it. The workflow handles authentication automatically: no token, no secret.
 
 ## Trigger a release
 
