@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions are welcome — bug fixes, features, and documentation improvements.
+Contributions are welcome: bug fixes, features, and documentation improvements.
 
 ## Getting started
 
@@ -9,8 +9,8 @@ make setup    # uv sync --extra dev, then pre-commit install
 ```
 
 `pre-commit install` installs two hook types (`default_install_hook_types`):
-- `pre-commit` — runs ruff, mypy, gitleaks on staged files
-- `commit-msg` — auto-fixes commit message formatting, then lints with gitlint and commitizen
+- `pre-commit`: runs ruff, mypy, gitleaks on staged files
+- `commit-msg`: auto-fixes commit message formatting, then lints with gitlint and commitizen
 
 ## Commit format
 
@@ -46,9 +46,9 @@ subjects but can strip indentation in the body on some shells.
 
 The `commit-msg` hooks run automatically on every commit:
 
-1. **fix-commit-msg** — auto-fixes leading/trailing whitespace, hard tabs, missing blank line between subject and body
-2. **gitlint** — flags remaining issues (subject too long, etc.) that need manual correction
-3. **commitizen** — rejects messages that don't follow Conventional Commits
+1. **fix-commit-msg**: auto-fixes leading/trailing whitespace, hard tabs, missing blank line between subject and body
+2. **gitlint**: flags remaining issues (subject too long, etc.) that need manual correction
+3. **commitizen**: rejects messages that don't follow Conventional Commits
 
 ## Questions
 

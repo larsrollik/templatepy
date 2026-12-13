@@ -62,7 +62,7 @@ jobs:
         run: |
           uvx --from commitizen cz bump --files-only --yes || EXIT=$?
           if [ "${EXIT:-0}" -eq 21 ] || [ "${EXIT:-0}" -eq 6 ]; then
-            echo "No bumpable commits since last tag — skipping."
+            echo "No bumpable commits since last tag: skipping."
             echo "skipped=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -126,10 +126,9 @@ jobs:
             -H "Content-Type: application/json" \
             -d "{\"tag_name\": \"v${VERSION}\", \"name\": \"v${VERSION}\", \"body\": \"Release v${VERSION}\"}"
 [% if enable_pypi_publishing %]
-
       - name: Publish to PyPI
         if: steps.bump.outputs.skipped != 'true'
         env:
           UV_PUBLISH_TOKEN: ${{ secrets.UV_PUBLISH_TOKEN }}
         run: uv publish
-[% endif %]
+[% endif -%]

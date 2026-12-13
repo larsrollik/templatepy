@@ -15,7 +15,7 @@ _Add usage examples here._
 ## Development
 
 ```sh
-git clone https://github.com/[[ github_username ]]/[[ github_repo ]].git
+git clone [[ repo_url ]].git
 cd [[ github_repo ]]
 uv sync --extra dev
 uv run pre-commit install --hook-type pre-commit --hook-type commit-msg

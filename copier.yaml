@@ -1,5 +1,5 @@
-# templatepy — copier template configuration
-# Usage: copier copy gh:larsrollik/templatepy my-new-project
+# templatepy: copier template configuration
+# Usage: copier copy https://git.20172024.xyz/larsrollik/templatepy.git my-new-project
 # Update: copier update (inside an existing generated project)
 
 _subdirectory: template
@@ -34,7 +34,7 @@ project_name:
 
 project_slug:
   type: str
-  help: "Python package name — lowercase, underscores (e.g. 'my_awesome_project')"
+  help: "Python package name: lowercase, underscores (e.g. 'my_awesome_project')"
   default: "[[ project_name | lower | replace(' ', '_') | replace('-', '_') ]]"
 
 project_description:
@@ -51,13 +51,18 @@ author_email:
   help: "Your email address"
   default: "code@rollik.me"
 
+git_host:
+  type: str
+  help: "Host the repository lives on, without scheme (github.com, or a Forgejo instance such as codeberg.org). Sets every repository URL in the project. The default stays github.com for every ci_platform: a Forgejo instance cannot be guessed, so set it when the repo is on Forgejo. Any host other than github.com gets Forgejo/Gitea file paths (/src/branch/main/...) and no GitHub Pages docs URL."
+  default: github.com
+
 github_username:
   type: str
-  help: "GitHub username or organization"
+  help: "Repository owner on git_host: user or organization (the name is kept for answer-file compatibility)"
 
 github_repo:
   type: str
-  help: "GitHub repository name"
+  help: "Repository name on git_host"
   default: "[[ project_slug | replace('_', '-') ]]"
 
 python_requires:
@@ -78,7 +83,7 @@ year:
 
 license_type:
   type: str
-  help: "Licence for the generated project. noncommercial = BSD-3-Clause-NonCommercial (BSD-3 terms plus a non-commercial clause; research/academic/education only, commercial use needs a separate agreement). bsd3 = BSD-3-Clause (hardware wrappers and utilities — allows commercial use). none = no licence while the choice is undecided (private repos only): no LICENSE file and no licence metadata, so all rights are reserved."
+  help: "Licence for the generated project. noncommercial = BSD-3-Clause-NonCommercial (BSD-3 terms plus a non-commercial clause; research/academic/education only, commercial use needs a separate agreement). bsd3 = BSD-3-Clause (hardware wrappers and utilities: allows commercial use). none = no licence while the choice is undecided (private repos only): no LICENSE file and no licence metadata, so all rights are reserved."
   choices:
     "BSD-3 + non-commercial clause (default)": noncommercial
     "BSD-3-Clause (hardware wrappers / utilities)": bsd3
@@ -112,6 +117,13 @@ ci_platform:
     "Both GitHub Actions and Forgejo Actions": both
     "GitHub Actions only (.github/workflows)": github
     "Forgejo Actions only (.forgejo/workflows)": forgejo
+
+version_push_user:
+  type: str
+  help: "Forgejo account whose token is the VERSION_PUSH_TOKEN secret and that alone may push to main: a restricted release bot account, added to the repo as a write collaborator by scripts/setup_forgejo_repo.sh. Empty means the account running the setup script."
+  when: "[[ ci_platform in ['forgejo','both'] ]]"
+  default: ""
+  validator: "[% if version_push_user and not (version_push_user | replace('-', '') | replace('_', '') | replace('.', '')).isalnum() %]Give a Forgejo user name: letters, digits, '-', '_' and '.' only.[% endif %]"
 
 enable_renovate:
   type: bool
@@ -156,3 +168,52 @@ enable_llm_pr_review:
   type: bool
   help: "Add the optional LLM PR-review workflow (Claude/Ollama, commented templates)? Off omits the workflow and its 'LLM review (not configured)' placeholder check."
   default: false
+
+# ---------------------------------------------------------------------------
+# Computed values (never asked, not stored in the answers file)
+# ---------------------------------------------------------------------------
+# Free-text answers as complete double-quoted strings, escaped for backslash and double
+# quote. The result is a valid YAML double-quoted scalar and a valid TOML basic string,
+# so a colon, a quote or a backslash in an answer cannot break mkdocs.yml, CITATION.cff
+# or pyproject.toml. Templates render these instead of wrapping the raw answer in quotes.
+
+project_name_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ project_name | replace('\\', '\\\\') | replace('"', '\\"') ]]"
+
+project_description_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ project_description | replace('\\', '\\\\') | replace('"', '\\"') ]]"
+
+author_name_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ author_name | replace('\\', '\\\\') | replace('"', '\\"') ]]"
+
+author_family_name_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ author_name.split()[-1] | replace('\\', '\\\\') | replace('"', '\\"') ]]"
+
+repo_url:
+  type: str
+  when: false
+  default: "https://[[ git_host ]]/[[ github_username ]]/[[ github_repo ]]"
+
+# Path from repo_url to a file on main: GitHub's layout, or Forgejo/Gitea's.
+repo_file_path:
+  type: str
+  when: false
+  default: "[% if git_host == 'github.com' %]blob/main[% else %]src/branch/main[% endif %]"
+
+author_given_name_quoted:
+  type: str
+  when: false
+  default: >-
+    "[[ author_name.split()[0] | replace('\\', '\\\\') | replace('"', '\\"') ]]"

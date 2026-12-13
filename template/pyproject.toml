@@ -5,19 +5,23 @@ build-backend = "hatchling.build"
 [project]
 name = "[[ project_slug ]]"
 dynamic = ["version"]
-description = "[[ project_description ]]"
+description = [[ project_description_quoted ]]
 readme = { file = "README.md", content-type = "text/markdown" }
 [% if license_type != "none" %]license = { file = "LICENSE" }
 [% endif %]authors = [
-    { name = "[[ author_name ]]", email = "[[ author_email ]]" },
+    { name = [[ author_name_quoted ]], email = "[[ author_email ]]" },
 ]
 requires-python = ">=[[ python_requires ]]"
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/[[ github_username ]]/[[ github_repo ]]"
+Homepage = "[[ repo_url ]]"
+[% if git_host == "github.com" -%]
 Documentation = "https://[[ github_username ]].github.io/[[ github_repo ]]/"
-"Issue Tracker" = "https://github.com/[[ github_username ]]/[[ github_repo ]]/issues"
+[% else -%]
+Documentation = "[[ repo_url ]]/[[ repo_file_path ]]/docs"
+[% endif -%]
+"Issue Tracker" = "[[ repo_url ]]/issues"
 
 # ---------------------------------------------------------------------------
 # Build

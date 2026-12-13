@@ -8,7 +8,7 @@
 #
 # Prereqs: `gh` authenticated; the repo exists on GitHub; and the release-bot
 # App is installed with its id in the CI_BOT_APP_ID variable (see
-# docs/repository-setup.md). Idempotent — safe to re-run.
+# docs/repository-setup.md). Idempotent: safe to re-run.
 #
 # Usage:
 #   bash scripts/setup_branch_protection.sh [--repo owner/name] [--app-id N]

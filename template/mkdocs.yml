@@ -1,9 +1,11 @@
-site_name: [[ project_name ]]
-site_description: [[ project_description ]]
+site_name: [[ project_name_quoted ]]
+site_description: [[ project_description_quoted ]]
+[% if git_host == "github.com" -%]
 site_url: https://[[ github_username ]].github.io/[[ github_repo ]]/
-repo_url: https://github.com/[[ github_username ]]/[[ github_repo ]]
+[% endif -%]
+repo_url: [[ repo_url ]]
 repo_name: [[ github_username ]]/[[ github_repo ]]
-edit_uri: edit/main/docs/
+edit_uri: [% if git_host == "github.com" %]edit[% else %]_edit[% endif %]/main/docs/
 
 theme:
   name: material
