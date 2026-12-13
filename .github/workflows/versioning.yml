@@ -34,7 +34,7 @@ jobs:
         run: |
           uvx --from commitizen cz bump --yes || EXIT=$?
           if [ "${EXIT:-0}" -eq 21 ]; then
-            echo "No bumpable commits since last tag — nothing to release."
+            echo "No bumpable commits since last tag: nothing to release."
             exit 0
           fi
           [ "${EXIT:-0}" -eq 0 ] || exit $EXIT
